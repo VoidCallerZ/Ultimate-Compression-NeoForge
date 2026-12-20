@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_ochre_froglight"
+        }
+    ],
+    "result": {
+        "id": "minecraft:ochre_froglight",
+        "count": 9
+    }
+}

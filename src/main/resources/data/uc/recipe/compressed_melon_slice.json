@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:melon_slice"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_melon_slice",
+        "count": 1
+    }
+}

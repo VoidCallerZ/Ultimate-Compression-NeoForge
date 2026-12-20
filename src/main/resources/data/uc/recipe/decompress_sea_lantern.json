@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_sea_lantern"
+        }
+    ],
+    "result": {
+        "id": "minecraft:sea_lantern",
+        "count": 9
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_yellow_dye"
+        }
+    ],
+    "result": {
+        "id": "minecraft:yellow_dye",
+        "count": 9
+    }
+}

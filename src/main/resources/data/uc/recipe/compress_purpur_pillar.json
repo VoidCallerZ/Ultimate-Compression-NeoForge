@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:purpur_pillar"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_purpur_pillar",
+        "count": 1
+    }
+}

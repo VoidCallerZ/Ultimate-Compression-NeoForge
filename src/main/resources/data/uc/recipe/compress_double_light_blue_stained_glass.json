@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "uc:compressed_light_blue_stained_glass"
+        }
+    },
+    "result": {
+        "id": "uc:double_compressed_light_blue_stained_glass",
+        "count": 1
+    }
+}

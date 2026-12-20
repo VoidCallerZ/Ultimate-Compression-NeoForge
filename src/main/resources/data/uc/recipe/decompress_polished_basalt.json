@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_polished_basalt"
+        }
+    ],
+    "result": {
+        "id": "minecraft:polished_basalt",
+        "count": 9
+    }
+}

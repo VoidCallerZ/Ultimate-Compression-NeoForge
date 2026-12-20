@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:packed_mud"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_packed_mud",
+        "count": 1
+    }
+}

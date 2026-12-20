@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:rabbit_hide"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_rabbit_hide",
+        "count": 1
+    }
+}

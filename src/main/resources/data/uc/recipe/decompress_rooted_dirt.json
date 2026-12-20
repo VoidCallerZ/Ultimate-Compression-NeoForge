@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_rooted_dirt"
+        }
+    ],
+    "result": {
+        "id": "minecraft:rooted_dirt",
+        "count": 9
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:carrot"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_carrot",
+        "count": 1
+    }
+}

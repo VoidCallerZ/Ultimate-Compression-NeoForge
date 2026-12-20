@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:double_compressed_prismarine"
+        }
+    ],
+    "result": {
+        "id": "uc:compressed_prismarine",
+        "count": 9
+    }
+}

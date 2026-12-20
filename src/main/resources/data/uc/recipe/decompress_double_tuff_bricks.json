@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:double_compressed_tuff_bricks"
+        }
+    ],
+    "result": {
+        "id": "uc:compressed_tuff_bricks",
+        "count": 9
+    }
+}

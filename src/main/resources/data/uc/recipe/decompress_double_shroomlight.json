@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:double_compressed_shroomlight"
+        }
+    ],
+    "result": {
+        "id": "uc:compressed_shroomlight",
+        "count": 9
+    }
+}

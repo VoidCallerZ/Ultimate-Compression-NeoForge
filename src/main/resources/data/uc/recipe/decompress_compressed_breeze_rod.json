@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_breeze_rod"
+        }
+    ],
+    "result": {
+        "id": "minecraft:breeze_rod",
+        "count": 9
+    }
+}

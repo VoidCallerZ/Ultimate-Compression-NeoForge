@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_polished_diorite"
+        }
+    ],
+    "result": {
+        "id": "minecraft:polished_diorite",
+        "count": 9
+    }
+}

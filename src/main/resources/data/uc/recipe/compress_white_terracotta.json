@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:white_terracotta"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_white_terracotta",
+        "count": 1
+    }
+}

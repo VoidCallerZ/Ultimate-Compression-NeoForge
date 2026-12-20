@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_crying_obsidian"
+        }
+    ],
+    "result": {
+        "id": "minecraft:crying_obsidian",
+        "count": 9
+    }
+}

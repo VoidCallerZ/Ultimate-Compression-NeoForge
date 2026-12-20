@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_spider_eye"
+        }
+    ],
+    "result": {
+        "id": "minecraft:spider_eye",
+        "count": 9
+    }
+}

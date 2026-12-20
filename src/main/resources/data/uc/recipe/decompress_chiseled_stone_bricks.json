@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_chiseled_stone_bricks"
+        }
+    ],
+    "result": {
+        "id": "minecraft:chiseled_stone_bricks",
+        "count": 9
+    }
+}

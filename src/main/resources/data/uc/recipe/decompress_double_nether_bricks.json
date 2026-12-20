@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:double_compressed_nether_bricks"
+        }
+    ],
+    "result": {
+        "id": "uc:compressed_nether_bricks",
+        "count": 9
+    }
+}

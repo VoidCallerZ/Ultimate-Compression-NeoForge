@@ -39,10 +39,9 @@ TAB_DISPLAY_NAME = "Ultimate Compression"
 
 STANDARD_MATERIALS = [
     # Vanilla blocks
-    "stone", "cobblestone", "dirt", "sand", "gravel",
+    "stone", "cobblestone", "dirt", "grass_block", "sand", "gravel",
     "netherrack", "soul_sand", "soul_soil", "blackstone", "deepslate",
     "calcite", "tuff", "obsidian", "basalt", "glowstone", "magma_block", 
-    "quartz_block",
     # Stone variants
     "andesite", "diorite", "granite", "cobbled_deepslate",
     # Ore blocks
@@ -76,18 +75,89 @@ STANDARD_MATERIALS = [
     # Natural blocks
     "sandstone", "red_sandstone", "ice", "packed_ice", "blue_ice", "clay", 
     "snow_block", "moss_block", "end_stone",
+    # Processed Stone
+    "smooth_stone", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", 
+    "chiseled_stone_bricks", "mossy_cobblestone", "polished_andesite", "polished_diorite", 
+    "polished_granite", "polished_deepslate", "deepslate_bricks", "deepslate_tiles", 
+    "chiseled_deepslate", "polished_tuff", "tuff_bricks", "polished_blackstone", 
+    "polished_blackstone_bricks", "gilded_blackstone", "smooth_basalt", "polished_basalt",
+    # Oxidized Copper Blocks
+    "exposed_copper", "weathered_copper", "oxidized_copper", "cut_copper", "exposed_cut_copper", 
+    "weathered_cut_copper", "oxidized_cut_copper", 
+    # Processed Nether Blocks
+    "nether_bricks", "red_nether_bricks", "nether_wart_block", "warped_wart_block", "shroomlight", 
+    "crying_obsidian", "bone_block", "smooth_quartz", "quartz_bricks", 
+    # (Processed) End Blocks
+    "purpur_block", "purpur_pillar", "end_stone_bricks",
+    # Dirt Family
+    "coarse_dirt", "rooted_dirt", "mud", "packed_mud", "mud_bricks", 
+    "dripstone_block", "sculk",
+    # Misc Blocks
+    "sponge", "honeycomb_block", "slime_block", 
+    "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern", "pearlescent_froglight", 
+    "verdant_froglight", "ochre_froglight", "bamboo_mosaic",
 ]
 
 TOP_BOTTOM_MATERIALS = [
-    "sandstone", "red_sandstone",
+    "sandstone", "red_sandstone", "podzol", "mycelium", "grass_block", "dried_kelp_block", 
+    "honey_block", "quartz_block", "chiseled_tuff", "chiseled_quartz_block",
 ]
 
 LOG_MATERIALS = [
     "oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log",
     "dark_oak_log", "mangrove_log", "cherry_log", "bamboo_block", 
-    "crimson_stem", "warped_stem", "basalt",
+    "crimson_stem", "warped_stem", "basalt", "polished_basalt", "bone_block",
+    "hay_block",
 ]
 
+GLASS_MATERIALS = {
+    "glass", "tinted_glass",
+    "white_stained_glass", "orange_stained_glass", "magenta_stained_glass",
+    "light_blue_stained_glass", "yellow_stained_glass", "lime_stained_glass",
+    "pink_stained_glass", "gray_stained_glass", "light_gray_stained_glass",
+    "cyan_stained_glass", "purple_stained_glass", "blue_stained_glass",
+    "brown_stained_glass", "green_stained_glass", "red_stained_glass",
+    "black_stained_glass",
+}
+
+LEAVES_MATERIALS = {
+    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
+    "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves",
+    "azalea_leaves", "flowering_azalea_leaves",
+}
+
+TERRACOTTA_MATERIALS = {
+    "terracotta",
+    "white_terracotta", "orange_terracotta", "magenta_terracotta",
+    "light_blue_terracotta", "yellow_terracotta", "lime_terracotta",
+    "pink_terracotta", "gray_terracotta", "light_gray_terracotta",
+    "cyan_terracotta", "purple_terracotta", "blue_terracotta",
+    "brown_terracotta", "green_terracotta", "red_terracotta",
+    "black_terracotta",
+}
+
+MODEL_PARENTS = {m: "minecraft:block/leaves" for m in LEAVES_MATERIALS}
+
+# Blocks whose south/east faces mirror the side texture (vanilla dried kelp
+# bale) — without this the ribbon sits off-centre on two of the four faces.
+MIRRORED_SIDE_MATERIALS = {"dried_kelp_block"}
+
+# Blocks whose TOP face is greyscale and coloured by a tint at runtime.
+# The bottom face uses the compressed dirt texture, like vanilla grass.
+TINTED_TOP_MATERIALS = {"grass_block"}
+
+RENDER_TYPES = {
+    "glass":        "minecraft:cutout",
+    "tinted_glass": "minecraft:translucent",
+}
+for _c in ["white", "orange", "magenta", "light_blue", "yellow", "lime",
+           "pink", "gray", "light_gray", "cyan", "purple", "blue",
+           "brown", "green", "red", "black"]:
+    RENDER_TYPES[f"{_c}_stained_glass"] = "minecraft:translucent"
+for _m in LEAVES_MATERIALS:
+    RENDER_TYPES[_m] = "minecraft:cutout_mipped"
+
+STANDARD_MATERIALS += (sorted(GLASS_MATERIALS) + sorted(LEAVES_MATERIALS) + sorted(TERRACOTTA_MATERIALS))
 ALL_MATERIALS = STANDARD_MATERIALS + TOP_BOTTOM_MATERIALS + LOG_MATERIALS
 
 # -------------------------------------------------------------------------
@@ -97,7 +167,8 @@ VANILLA_CONFLICTS = {
     "iron_ingot", "gold_ingot", "copper_ingot", "diamond", "emerald",
     "lapis_lazuli", "redstone", "coal", "netherite_ingot",
     "iron_nugget", "gold_nugget", "quartz", "bone", "string",
-    "raw_iron", "raw_gold", "raw_copper"
+    "raw_iron", "raw_gold", "raw_copper", "wheat", "slime_ball", 
+    "bone_meal", "dried_kelp", "nether_wart",
 }
 
 # -------------------------------------------------------------------------
@@ -133,6 +204,62 @@ COMPRESSED_ITEMS = [
     { "name": "compressed_gold_nugget",     "base": "gold_nugget",     "burn": 0 },
     { "name": "compressed_coal",            "base": "coal",            "burn": 14400 },
     { "name": "compressed_blaze_rod",       "base": "blaze_rod",       "burn": 11200 },
+    { "name": "compressed_charcoal",        "base": "charcoal",        "burn": 14400 },
+    { "name": "compressed_gunpowder",       "base": "gunpowder",       "burn": 0 },
+    { "name": "compressed_rotten_flesh",    "base": "rotten_flesh",    "burn": 0 },
+    { "name": "compressed_arrow",           "base": "arrow",           "burn": 0 },
+    { "name": "compressed_bone_meal",       "base": "bone_meal",       "burn": 0 },
+    { "name": "compressed_spider_eye",      "base": "spider_eye",      "burn": 0 },
+    { "name": "compressed_ender_pearl",     "base": "ender_pearl",     "burn": 0 },
+    { "name": "compressed_blaze_powder",    "base": "blaze_powder",    "burn": 0 },
+    { "name": "compressed_slime_ball",      "base": "slime_ball",      "burn": 0 },
+    { "name": "compressed_phantom_membrane","base": "phantom_membrane", "burn": 0 },
+    { "name": "compressed_ghast_tear",      "base": "ghast_tear",      "burn": 0 },
+    { "name": "compressed_echo_shard",      "base": "echo_shard",      "burn": 0 },
+    { "name": "compressed_shulker_shell",   "base": "shulker_shell",   "burn": 0 },
+    { "name": "compressed_breeze_rod",      "base": "breeze_rod",      "burn": 0 },
+    { "name": "compressed_netherite_scrap", "base": "netherite_scrap", "burn": 0 },
+    { "name": "compressed_paper",           "base": "paper",           "burn": 0 },
+    { "name": "compressed_sugar",           "base": "sugar",           "burn": 0 },
+    { "name": "compressed_sugar_cane",      "base": "sugar_cane",      "burn": 0 },
+    { "name": "compressed_wheat",           "base": "wheat",           "burn": 0 },
+    { "name": "compressed_wheat_seeds",     "base": "wheat_seeds",     "burn": 0 },
+    { "name": "compressed_carrot",          "base": "carrot",          "burn": 0 },
+    { "name": "compressed_potato",          "base": "potato",          "burn": 0 },
+    { "name": "compressed_beetroot",        "base": "beetroot",        "burn": 0 },
+    { "name": "compressed_melon_slice",     "base": "melon_slice",     "burn": 0 },
+    { "name": "compressed_kelp",            "base": "kelp",            "burn": 0 },
+    { "name": "compressed_dried_kelp",      "base": "dried_kelp",      "burn": 0 },
+    { "name": "compressed_nether_wart",     "base": "nether_wart",     "burn": 0 },
+    { "name": "compressed_cocoa_beans",     "base": "cocoa_beans",     "burn": 0 },
+    { "name": "compressed_bamboo",          "base": "bamboo",          "burn": 0 },
+    { "name": "compressed_sweet_berries",   "base": "sweet_berries",   "burn": 0 },
+    { "name": "compressed_glow_berries",    "base": "glow_berries",    "burn": 0 },
+    { "name": "compressed_white_dye",       "base": "white_dye",       "burn": 0 },
+    { "name": "compressed_light_gray_dye",  "base": "light_gray_dye",  "burn": 0 },
+    { "name": "compressed_gray_dye",        "base": "gray_dye",        "burn": 0 },
+    { "name": "compressed_black_dye",       "base": "black_dye",       "burn": 0 },
+    { "name": "compressed_brown_dye",       "base": "brown_dye",       "burn": 0 },
+    { "name": "compressed_red_dye",         "base": "red_dye",         "burn": 0 },
+    { "name": "compressed_orange_dye",      "base": "orange_dye",      "burn": 0 },
+    { "name": "compressed_yellow_dye",      "base": "yellow_dye",      "burn": 0 },
+    { "name": "compressed_lime_dye",        "base": "lime_dye",        "burn": 0 },
+    { "name": "compressed_green_dye",       "base": "green_dye",       "burn": 0 },
+    { "name": "compressed_cyan_dye",        "base": "cyan_dye",        "burn": 0 },
+    { "name": "compressed_light_blue_dye",  "base": "light_blue_dye",  "burn": 0 },
+    { "name": "compressed_blue_dye",        "base": "blue_dye",        "burn": 0 },
+    { "name": "compressed_purple_dye",      "base": "purple_dye",      "burn": 0 },
+    { "name": "compressed_magenta_dye",     "base": "magenta_dye",     "burn": 0 },
+    { "name": "compressed_pink_dye",        "base": "pink_dye",        "burn": 0 },
+    { "name": "compressed_clay_ball",       "base": "clay_ball",       "burn": 0 },
+    { "name": "compressed_brick",           "base": "brick",           "burn": 0 },
+    { "name": "compressed_nether_brick",    "base": "nether_brick",    "burn": 0 },
+    { "name": "compressed_snowball",        "base": "snowball",        "burn": 0 },
+    { "name": "compressed_honeycomb",       "base": "honeycomb",       "burn": 0 },
+    { "name": "compressed_rabbit_hide",     "base": "rabbit_hide",     "burn": 0 },
+    { "name": "compressed_ink_sac",         "base": "ink_sac",         "burn": 0 },
+    { "name": "compressed_glow_ink_sac",    "base": "glow_ink_sac",    "burn": 0 },
+    { "name": "compressed_egg",             "base": "egg",             "burn": 0 },
 ]
 
 # -------------------------------------------------------------------------
@@ -172,7 +299,7 @@ COMPRESSOR_ID = f"{MOD_ID}:compression_catalyst"
 
 # Diamond pickaxe minimum
 NEEDS_DIAMOND = {
-    "obsidian", "netherite_block", "diamond_block", "emerald_block",
+    "obsidian", "netherite_block", "diamond_block", "emerald_block", "crying_obsidian"
 }
 
 # Iron pickaxe minimum
@@ -185,7 +312,7 @@ NEEDS_IRON = {
 # Materials that drop without any tool — no requiresCorrectToolForDrops
 # Must match NO_TOOL_REQUIRED in UCBlocks.java
 NO_TOOL_MATS = {
-    "dirt", "sand", "gravel", "soul_sand", "soul_soil", "red_sand",
+    "dirt", "grass_block", "grass_block", "sand", "gravel", "soul_sand", "soul_soil", "red_sand",
     "oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log",
     "dark_oak_log", "mangrove_log", "cherry_log", "bamboo_block",
     "crimson_stem", "warped_stem",
@@ -202,8 +329,13 @@ NO_TOOL_MATS = {
     "light_gray_concrete_powder", "gray_concrete_powder", "pink_concrete_powder",
     "magenta_concrete_powder", "brown_concrete_powder", "light_blue_concrete_powder",
     "lime_concrete_powder", "ice", "packed_ice", "blue_ice", "clay", 
-    "snow_block", "moss_block",
+    "snow_block", "moss_block", "coarse_dirt", "rooted_dirt", "podzol", "mycelium", 
+    "mud", "packed_mud", "glowstone", "sculk", "hay_block", "dried_kelp_block", 
+    "sponge", "honeycomb_block", "slime_block", "honey_block", "sea_lantern", 
+    "pearlescent_froglight", "verdant_froglight", "ochre_froglight", "bamboo_mosaic"
 }
+
+NO_TOOL_MATS |= GLASS_MATERIALS | LEAVES_MATERIALS
 
 # Everything else that needs a tool defaults to needs_stone_tool:
 # stone, cobblestone, deepslate, blackstone, calcite, tuff,
@@ -308,25 +440,74 @@ def generate_block_models(resource_path: Path) -> int:
     for material in STANDARD_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
             name = registry_name(material, tier_index)
-            write_json(out_base / f"{name}.json", {
-                "parent": "minecraft:block/cube_all",
+            model = {
+                "parent": MODEL_PARENTS.get(material, "minecraft:block/cube_all"),
                 "textures": { "all": f"{MOD_ID}:block/{name}" }
-            })
+            }
+            if material in RENDER_TYPES:
+                model["render_type"] = RENDER_TYPES[material]
+            write_json(out_base / f"{name}.json", model)
             count += 1
     for material in TOP_BOTTOM_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
             name = registry_name(material, tier_index)
             side = f"{MOD_ID}:block/{name}"
             top  = f"{MOD_ID}:block/{name}_top"
-            write_json(out_base / f"{name}.json", {
-                "parent": "minecraft:block/cube",
-                "textures": {
-                    "particle": side,
-                    "down": top, "up": top,
-                    "north": side, "south": side,
-                    "east": side, "west": side,
+
+            if material in MIRRORED_SIDE_MATERIALS:
+                model = {
+                    "parent": "minecraft:block/block",
+                    "textures": {
+                        "particle": side,
+                        "down": top, "up": top,
+                        "north": side, "south": side,
+                        "east": side, "west": side,
+                    },
+                    "elements": [{
+                        "from": [0, 0, 0],
+                        "to": [16, 16, 16],
+                        "faces": {
+                            "down":  {"texture": "#down",  "cullface": "down"},
+                            "up":    {"texture": "#up",    "cullface": "up"},
+                            "north": {"texture": "#north", "cullface": "north"},
+                            "south": {"uv": [16, 0, 0, 16], "texture": "#south", "cullface": "south"},
+                            "west":  {"texture": "#west",  "cullface": "west"},
+                            "east":  {"uv": [16, 0, 0, 16], "texture": "#east",  "cullface": "east"},
+                        }
+                    }]
                 }
-            })
+            elif material in TINTED_TOP_MATERIALS:
+                bottom = f"{MOD_ID}:block/{registry_name('dirt', tier_index)}"
+                model = {
+                    "parent": "minecraft:block/block",
+                    "textures": {
+                        "particle": bottom,
+                        "bottom": bottom, "top": top, "side": side,
+                    },
+                    "elements": [{
+                        "from": [0, 0, 0],
+                        "to": [16, 16, 16],
+                        "faces": {
+                            "down":  {"texture": "#bottom", "cullface": "down"},
+                            "up":    {"texture": "#top", "cullface": "up", "tintindex": 0},
+                            "north": {"texture": "#side", "cullface": "north"},
+                            "south": {"texture": "#side", "cullface": "south"},
+                            "west":  {"texture": "#side", "cullface": "west"},
+                            "east":  {"texture": "#side", "cullface": "east"},
+                        }
+                    }]
+                }
+            else:
+                model = {
+                    "parent": "minecraft:block/cube",
+                    "textures": {
+                        "particle": side,
+                        "down": top, "up": top,
+                        "north": side, "south": side,
+                        "east": side, "west": side,
+                    }
+                }
+            write_json(out_base / f"{name}.json", model)
             count += 1
     for material in LOG_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):

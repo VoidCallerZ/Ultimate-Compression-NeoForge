@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:sweet_berries"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_sweet_berries",
+        "count": 1
+    }
+}

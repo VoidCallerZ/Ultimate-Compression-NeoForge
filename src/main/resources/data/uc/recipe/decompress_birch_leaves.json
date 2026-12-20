@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_birch_leaves"
+        }
+    ],
+    "result": {
+        "id": "minecraft:birch_leaves",
+        "count": 9
+    }
+}

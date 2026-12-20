@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:wheat_seeds"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_wheat_seeds",
+        "count": 1
+    }
+}

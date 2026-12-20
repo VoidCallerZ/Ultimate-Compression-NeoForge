@@ -1,0 +1,12 @@
+{
+    "parent": "minecraft:block/cube",
+    "textures": {
+        "particle": "uc:block/double_compressed_podzol",
+        "down": "uc:block/double_compressed_podzol_top",
+        "up": "uc:block/double_compressed_podzol_top",
+        "north": "uc:block/double_compressed_podzol",
+        "south": "uc:block/double_compressed_podzol",
+        "east": "uc:block/double_compressed_podzol",
+        "west": "uc:block/double_compressed_podzol"
+    }
+}

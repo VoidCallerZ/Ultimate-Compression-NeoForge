@@ -1,0 +1,12 @@
+{
+    "parent": "minecraft:block/cube",
+    "textures": {
+        "particle": "uc:block/double_compressed_honey_block",
+        "down": "uc:block/double_compressed_honey_block_top",
+        "up": "uc:block/double_compressed_honey_block_top",
+        "north": "uc:block/double_compressed_honey_block",
+        "south": "uc:block/double_compressed_honey_block",
+        "east": "uc:block/double_compressed_honey_block",
+        "west": "uc:block/double_compressed_honey_block"
+    }
+}

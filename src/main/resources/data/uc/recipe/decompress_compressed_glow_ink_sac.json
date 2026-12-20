@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_glow_ink_sac"
+        }
+    ],
+    "result": {
+        "id": "minecraft:glow_ink_sac",
+        "count": 9
+    }
+}

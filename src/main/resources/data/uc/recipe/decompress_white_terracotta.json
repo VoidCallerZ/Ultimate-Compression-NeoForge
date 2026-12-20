@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_white_terracotta"
+        }
+    ],
+    "result": {
+        "id": "minecraft:white_terracotta",
+        "count": 9
+    }
+}

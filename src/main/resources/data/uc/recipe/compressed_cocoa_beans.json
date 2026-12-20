@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:cocoa_beans"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_cocoa_beans",
+        "count": 1
+    }
+}

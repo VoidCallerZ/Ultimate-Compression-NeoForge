@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:crying_obsidian"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_crying_obsidian",
+        "count": 1
+    }
+}

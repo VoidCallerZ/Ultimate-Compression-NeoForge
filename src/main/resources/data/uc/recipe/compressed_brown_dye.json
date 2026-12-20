@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:brown_dye"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_brown_dye",
+        "count": 1
+    }
+}

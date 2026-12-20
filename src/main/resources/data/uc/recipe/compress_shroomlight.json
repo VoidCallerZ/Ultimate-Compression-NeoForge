@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:shroomlight"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_shroomlight",
+        "count": 1
+    }
+}

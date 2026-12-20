@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:arrow"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_arrow",
+        "count": 1
+    }
+}

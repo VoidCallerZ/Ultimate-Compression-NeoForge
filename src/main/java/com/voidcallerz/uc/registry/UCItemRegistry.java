@@ -81,6 +81,72 @@ public class UCItemRegistry {
         // --- Fuels (burnTime in ticks — vanilla coal = 1600, compressed = 9x = 14400) ---
         { "compressed_coal",            14400 },
         { "compressed_blaze_rod",       11200 },
+        { "compressed_charcoal",        14400 },
+
+        // --- Mob Drops ---
+        { "compressed_gunpowder",       0 },
+        { "compressed_rotten_flesh",    0 },
+        { "compressed_arrow",           0 },
+        { "compressed_bone_meal",       0 },
+        { "compressed_spider_eye",      0 },
+        { "compressed_ender_pearl",     0 },
+        { "compressed_blaze_powder",    0 },
+        { "compressed_slime_ball",      0 },
+        { "compressed_phantom_membrane", 0 },
+        { "compressed_ghast_tear",      0 },
+        { "compressed_echo_shard",      0 },
+        { "compressed_shulker_shell",   0 },
+        { "compressed_breeze_rod",      0 },
+        { "compressed_netherite_scrap", 0 },
+
+        // --- Sugar Cane ---
+        { "compressed_paper",           0 },
+        { "compressed_sugar",           0 },
+        { "compressed_sugar_cane",      0 },
+
+        // --- Crops ---
+        { "compressed_wheat",           0 },
+        { "compressed_wheat_seeds",     0 },
+        { "compressed_carrot",          0 },
+        { "compressed_potato",          0 },
+        { "compressed_beetroot",        0 },
+        { "compressed_melon_slice",     0 },
+        { "compressed_kelp",            0 },
+        { "compressed_dried_kelp",      0 },
+        { "compressed_nether_wart",     0 },
+        { "compressed_cocoa_beans",     0 },
+        { "compressed_bamboo",          0 },
+        { "compressed_sweet_berries",   0 },
+        { "compressed_glow_berries",    0 },
+
+        // --- Dyes ---
+        { "compressed_white_dye",       0 },
+        { "compressed_light_gray_dye",  0 },
+        { "compressed_gray_dye",        0 },
+        { "compressed_black_dye",       0 },
+        { "compressed_brown_dye",       0 },
+        { "compressed_red_dye",         0 },
+        { "compressed_orange_dye",      0 },
+        { "compressed_yellow_dye",      0 },
+        { "compressed_lime_dye",        0 },
+        { "compressed_green_dye",       0 },
+        { "compressed_cyan_dye",        0 },
+        { "compressed_light_blue_dye",  0 },
+        { "compressed_blue_dye",        0 },
+        { "compressed_purple_dye",      0 },
+        { "compressed_magenta_dye",     0 },
+        { "compressed_pink_dye",        0 },
+
+        // --- Other ---
+        { "compressed_clay_ball",       0 },
+        { "compressed_brick",           0 },
+        { "compressed_nether_brick",    0 },
+        { "compressed_snowball",        0 },
+        { "compressed_honeycomb",       0 },
+        { "compressed_rabbit_hide",     0 },
+        { "compressed_ink_sac",         0 },
+        { "compressed_glow_ink_sac",    0 },
+        { "compressed_egg",             0 },
     };
 
     // -------------------------------------------------------------------------

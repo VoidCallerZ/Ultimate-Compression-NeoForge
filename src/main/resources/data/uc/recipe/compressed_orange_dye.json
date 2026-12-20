@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:orange_dye"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_orange_dye",
+        "count": 1
+    }
+}

@@ -78,7 +78,53 @@ MATERIALS = [
     # Natural blocks
     "sandstone", "red_sandstone", "ice", "packed_ice", "blue_ice", "clay", 
     "snow_block", "moss_block", "end_stone",
+    # Glass
+    "glass", "tinted_glass",
+    "white_stained_glass", "orange_stained_glass", "magenta_stained_glass",
+    "light_blue_stained_glass", "yellow_stained_glass", "lime_stained_glass",
+    "pink_stained_glass", "gray_stained_glass", "light_gray_stained_glass",
+    "cyan_stained_glass", "purple_stained_glass", "blue_stained_glass",
+    "brown_stained_glass", "green_stained_glass", "red_stained_glass",
+    "black_stained_glass",
+    # Leaves
+    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
+    "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves",
+    "azalea_leaves", "flowering_azalea_leaves",
+    # Terracotta (you added these to UCBlocks but not here)
+    "terracotta",
+    "white_terracotta", "orange_terracotta", "magenta_terracotta",
+    "light_blue_terracotta", "yellow_terracotta", "lime_terracotta",
+    "pink_terracotta", "gray_terracotta", "light_gray_terracotta",
+    "cyan_terracotta", "purple_terracotta", "blue_terracotta",
+    "brown_terracotta", "green_terracotta", "red_terracotta",
+    "black_terracotta",
+    # Processed Stone
+    "smooth_stone", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", 
+    "chiseled_stone_bricks", "mossy_cobblestone", "polished_andesite", "polished_diorite", 
+    "polished_granite", "polished_deepslate", "deepslate_bricks", "deepslate_tiles", 
+    "chiseled_deepslate", "polished_tuff", "tuff_bricks", "chiseled_tuff", "polished_blackstone", 
+    "polished_blackstone_bricks", "gilded_blackstone", "smooth_basalt", "polished_basalt",
+    # Oxidized Copper Blocks
+    "exposed_copper", "weathered_copper", "oxidized_copper", "cut_copper", "exposed_cut_copper", 
+    "weathered_cut_copper", "oxidized_cut_copper", 
+    # Processed Nether Blocks
+    "nether_bricks", "red_nether_bricks", "nether_wart_block", "warped_wart_block", "shroomlight", 
+    "crying_obsidian", "bone_block", "smooth_quartz", "quartz_bricks", "chiseled_quartz_block", 
+    # (Processed) End Blocks
+    "purpur_block", "purpur_pillar", "end_stone_bricks",
+    # Dirt Family
+    "coarse_dirt", "rooted_dirt", "podzol", "mycelium", "mud", "packed_mud", "mud_bricks", 
+    "dripstone_block", "sculk",
+    # Misc Blocks
+    "hay_block", "dried_kelp_block", "sponge", "honeycomb_block", "slime_block", "honey_block", 
+    "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern", "pearlescent_froglight", 
+    "verdant_froglight", "ochre_froglight", "bamboo_mosaic", 
 ]
+
+TINTED_MATERIALS = {
+    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
+    "acacia_leaves", "dark_oak_leaves", "mangrove_leaves",
+}
 
 TEXTURE_OVERRIDES = {
     "grass_block":   "grass_block_side",
@@ -91,6 +137,19 @@ TEXTURE_OVERRIDES = {
     "magma_block":   "magma",
     "quartz_block":  "quartz_block_side",
     "snow_block":     "snow",
+    "podzol":       "podzol_side",
+    "mycelium":     "mycelium_side",
+    "polished_basalt":       "polished_basalt_side",
+    "bone_block":            "bone_block_side",
+    "hay_block":             "hay_block_side",
+    "purpur_pillar":         "purpur_pillar_side",
+    "honey_block":           "honey_block_side",
+    "dried_kelp_block":      "dried_kelp_side",
+    "smooth_quartz":         "quartz_block_bottom",
+    "pearlescent_froglight": "pearlescent_froglight_side",
+    "verdant_froglight":     "verdant_froglight_side",
+    "ochre_froglight":       "ochre_froglight_side",
+    "grass_block":           "grass_block_side",
 }
 
 LOG_TOP_TEXTURES = {
@@ -110,6 +169,20 @@ LOG_TOP_TEXTURES = {
     "quartz_block": "quartz_block_top",
     "sandstone":     "sandstone_top",
     "red_sandstone": "red_sandstone_top",
+    "polished_basalt":       "polished_basalt_top",
+    "bone_block":            "bone_block_top",
+    "hay_block":             "hay_block_top",
+    "podzol":                "podzol_top",
+    "mycelium":              "mycelium_top",
+    "purpur_pillar":         "purpur_pillar_top",
+    "pearlescent_froglight": "pearlescent_froglight_top",
+    "verdant_froglight":     "verdant_froglight_top",
+    "ochre_froglight":       "ochre_froglight_top",
+    "dried_kelp_block":      "dried_kelp_top",
+    "honey_block":           "honey_block_top",
+    "chiseled_tuff":         "chiseled_tuff_top",
+    "chiseled_quartz_block": "chiseled_quartz_block_top",
+    "grass_block":  "grass_block_top",
 }
 
 COMPRESSED_ITEM_TEXTURES = {
@@ -136,6 +209,62 @@ COMPRESSED_ITEM_TEXTURES = {
     "compressed_gold_nugget":     "gold_nugget",
     "compressed_coal":            "coal",
     "compressed_blaze_rod":       "blaze_rod",
+    "compressed_charcoal":        "charcoal",
+    "compressed_gunpowder":       "gunpowder",
+    "compressed_rotten_flesh":    "rotten_flesh",
+    "compressed_arrow":           "arrow",
+    "compressed_bone_meal":       "bone_meal",
+    "compressed_spider_eye":      "spider_eye",
+    "compressed_ender_pearl":     "ender_pearl",
+    "compressed_blaze_powder":    "blaze_powder",
+    "compressed_slime_ball":      "slime_ball",
+    "compressed_phantom_membrane": "phantom_membrane",
+    "compressed_ghast_tear":      "ghast_tear",
+    "compressed_echo_shard":      "echo_shard",
+    "compressed_shulker_shell":   "shulker_shell",
+    "compressed_breeze_rod":      "breeze_rod",
+    "compressed_netherite_scrap": "netherite_scrap",
+    "compressed_paper":           "paper",
+    "compressed_sugar":           "sugar",
+    "compressed_sugar_cane":      "sugar_cane",
+    "compressed_wheat":           "wheat",
+    "compressed_wheat_seeds":     "wheat_seeds",
+    "compressed_carrot":          "carrot",
+    "compressed_potato":          "potato",
+    "compressed_beetroot":        "beetroot",
+    "compressed_melon_slice":     "melon_slice",
+    "compressed_kelp":            "kelp",
+    "compressed_dried_kelp":      "dried_kelp",
+    "compressed_nether_wart":     "nether_wart",
+    "compressed_cocoa_beans":     "cocoa_beans",
+    "compressed_bamboo":          "bamboo",
+    "compressed_sweet_berries":   "sweet_berries",
+    "compressed_glow_berries":    "glow_berries",
+    "compressed_white_dye":       "white_dye",
+    "compressed_light_gray_dye":  "light_gray_dye",
+    "compressed_gray_dye":        "gray_dye",
+    "compressed_black_dye":       "black_dye",
+    "compressed_brown_dye":       "brown_dye",
+    "compressed_red_dye":         "red_dye",
+    "compressed_orange_dye":      "orange_dye",
+    "compressed_yellow_dye":      "yellow_dye",
+    "compressed_lime_dye":        "lime_dye",
+    "compressed_green_dye":       "green_dye",
+    "compressed_cyan_dye":        "cyan_dye",
+    "compressed_light_blue_dye":  "light_blue_dye",
+    "compressed_blue_dye":        "blue_dye",
+    "compressed_purple_dye":      "purple_dye",
+    "compressed_magenta_dye":     "magenta_dye",
+    "compressed_pink_dye":        "pink_dye",
+    "compressed_clay_ball":       "clay_ball",
+    "compressed_brick":           "brick",
+    "compressed_nether_brick":    "nether_brick",
+    "compressed_snowball":        "snowball",
+    "compressed_honeycomb":       "honeycomb",
+    "compressed_rabbit_hide":     "rabbit_hide",
+    "compressed_ink_sac":         "ink_sac",
+    "compressed_glow_ink_sac":    "glow_ink_sac",
+    "compressed_egg":             "egg",
 }
 
 # -------------------------------------------------------------------------
@@ -427,6 +556,16 @@ def apply_effects_no_border(base_image, tier_index):
     result.putalpha(a)
     return result
 
+def apply_tier_effects_tinted(base_image, tier_index):
+    """Greyscale texture coloured by a tint at runtime. Brightness only - 
+    saturation does nothing on greyscale and the colour arrives from the tint."""
+    r, g, b, a = base_image.split()
+    rgb = Image.merge("RGB", (r, g, b))
+    rgb = ImageEnhance.Brightness(rgb).enhance(TIER_BRIGHTNESS[tier_index])
+    result = rgb.convert("RGBA")
+    result.putalpha(a)
+    return result
+
 # =============================================================================
 # OUTPUT
 # =============================================================================
@@ -435,13 +574,16 @@ def write_block_textures(side_textures, top_textures, resource_path):
     out_base = resource_path / "assets" / MOD_ID / "textures" / "block"
     out_base.mkdir(parents=True, exist_ok=True)
     for material, base_img in side_textures.items():
+        is_tinted = material in TINTED_MATERIALS
         for tier_index, prefix in enumerate(TIER_PREFIXES):
-            processed = apply_tier_effects(base_img, tier_index)
+            processed = (apply_tier_effects_tinted(base_img, tier_index)
+                         if is_tinted else apply_tier_effects(base_img, tier_index))
             processed.save(out_base / f"{prefix}_{material}.png")
             if material in top_textures:
-                top_processed = apply_tier_effects(top_textures[material], tier_index)
+                top_processed = (apply_tier_effects_tinted(top_textures[material], tier_index)
+                                 if is_tinted else apply_tier_effects(top_textures[material], tier_index))
                 top_processed.save(out_base / f"{prefix}_{material}_top.png")
-        print(f"    v {material}")
+        print(f"    v {material}{'  (tinted)' if is_tinted else ''}")
 
 
 def write_item_textures(item_textures, resource_path, jar_path):

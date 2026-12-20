@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:double_compressed_mud"
+        }
+    ],
+    "result": {
+        "id": "uc:compressed_mud",
+        "count": 9
+    }
+}

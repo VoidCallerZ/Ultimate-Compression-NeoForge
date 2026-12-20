@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:double_compressed_verdant_froglight"
+        }
+    ],
+    "result": {
+        "id": "uc:compressed_verdant_froglight",
+        "count": 9
+    }
+}

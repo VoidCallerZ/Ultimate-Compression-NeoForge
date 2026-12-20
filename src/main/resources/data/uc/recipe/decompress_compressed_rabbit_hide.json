@@ -1,0 +1,12 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "uc:compressed_rabbit_hide"
+        }
+    ],
+    "result": {
+        "id": "minecraft:rabbit_hide",
+        "count": 9
+    }
+}

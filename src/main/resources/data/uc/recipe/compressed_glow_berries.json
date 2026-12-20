@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:glow_berries"
+        }
+    },
+    "result": {
+        "id": "uc:compressed_glow_berries",
+        "count": 1
+    }
+}
