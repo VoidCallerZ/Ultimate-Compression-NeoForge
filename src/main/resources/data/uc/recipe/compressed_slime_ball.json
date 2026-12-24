@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "#C#",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:slime_ball",
+        "C": "uc:compression_catalyst"
+    },
+    "result": {
+        "id": "uc:compressed_slime_ball",
+        "count": 1
+    }
+}

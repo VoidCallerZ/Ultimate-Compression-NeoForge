@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        "uc:compressed_snowball"
+    ],
+    "result": {
+        "id": "minecraft:snowball",
+        "count": 9
+    }
+}

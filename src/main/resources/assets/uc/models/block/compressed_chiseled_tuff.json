@@ -1,0 +1,12 @@
+{
+    "parent": "minecraft:block/cube",
+    "textures": {
+        "particle": "uc:block/compressed_chiseled_tuff",
+        "down": "uc:block/compressed_chiseled_tuff_top",
+        "up": "uc:block/compressed_chiseled_tuff_top",
+        "north": "uc:block/compressed_chiseled_tuff",
+        "south": "uc:block/compressed_chiseled_tuff",
+        "east": "uc:block/compressed_chiseled_tuff",
+        "west": "uc:block/compressed_chiseled_tuff"
+    }
+}
