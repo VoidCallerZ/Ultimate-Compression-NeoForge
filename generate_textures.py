@@ -1,5 +1,5 @@
 """
-Ultimate Compression — Texture Generator v6
+Ultimate Compression — Texture Generator v7
 =============================================
 Extracts vanilla textures from your Minecraft jar, applies per-tier
 darkening + saturation + border effects, and writes them into your mod's
@@ -8,6 +8,7 @@ resource folder. Also generates a preview sheet for blocks and items.
 Changelog:
   v5 — Added tool item textures and armor layer textures.
   v6 — Added natural blocks, nether ores, basalt/magma/quartz overrides, equipment JSONs.
+  v7 — One script for every version: MC_VERSION picks the jar and the materials.
 
 Requirements:
     pip install Pillow
@@ -22,6 +23,15 @@ import sys
 import zipfile
 from pathlib import Path
 from PIL import Image, ImageEnhance, ImageDraw
+
+# =============================================================================
+# MINECRAFT VERSION — the only line that differs between project folders.
+# Textures are read from this version's jar, never from the newest one installed.
+# =============================================================================
+
+MC_VERSION = "1.21.8"
+
+MC = tuple(int(part) for part in MC_VERSION.split("."))
 
 # =============================================================================
 # CONFIGURATION
@@ -78,60 +88,150 @@ MATERIALS = [
     # Misc
     "red_sand",
     # Natural blocks
-    "sandstone", "red_sandstone", "ice", "packed_ice", "blue_ice", "clay",
+    "sandstone", "red_sandstone", "ice", "packed_ice", "blue_ice", "clay", 
     "snow_block", "moss_block", "end_stone",
+    # Glass
+    "glass", "tinted_glass",
+    "white_stained_glass", "orange_stained_glass", "magenta_stained_glass",
+    "light_blue_stained_glass", "yellow_stained_glass", "lime_stained_glass",
+    "pink_stained_glass", "gray_stained_glass", "light_gray_stained_glass",
+    "cyan_stained_glass", "purple_stained_glass", "blue_stained_glass",
+    "brown_stained_glass", "green_stained_glass", "red_stained_glass",
+    "black_stained_glass",
     # Leaves
-    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves", "acacia_leaves",
-    "dark_oak_leaves", "mangrove_leaves", "cherry_leaves", "pale_oak_leaves", 
+    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
+    "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves",
     "azalea_leaves", "flowering_azalea_leaves",
-    # New in 1.21.4
-    "pale_moss_block", "pale_oak_log", "pale_oak_planks", "resin_block",
+    # Terracotta (you added these to UCBlocks but not here)
+    "terracotta",
+    "white_terracotta", "orange_terracotta", "magenta_terracotta",
+    "light_blue_terracotta", "yellow_terracotta", "lime_terracotta",
+    "pink_terracotta", "gray_terracotta", "light_gray_terracotta",
+    "cyan_terracotta", "purple_terracotta", "blue_terracotta",
+    "brown_terracotta", "green_terracotta", "red_terracotta",
+    "black_terracotta",
+    # Processed Stone
+    "smooth_stone", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", 
+    "chiseled_stone_bricks", "mossy_cobblestone", "polished_andesite", "polished_diorite", 
+    "polished_granite", "polished_deepslate", "deepslate_bricks", "deepslate_tiles", 
+    "chiseled_deepslate", "polished_tuff", "tuff_bricks", "chiseled_tuff", "polished_blackstone", 
+    "polished_blackstone_bricks", "gilded_blackstone", "smooth_basalt", "polished_basalt",
+    # Oxidized Copper Blocks
+    "exposed_copper", "weathered_copper", "oxidized_copper", "cut_copper", "exposed_cut_copper", 
+    "weathered_cut_copper", "oxidized_cut_copper", 
+    # Processed Nether Blocks
+    "nether_bricks", "red_nether_bricks", "nether_wart_block", "warped_wart_block", "shroomlight", 
+    "crying_obsidian", "bone_block", "smooth_quartz", "quartz_bricks", "chiseled_quartz_block", 
+    # (Processed) End Blocks
+    "purpur_block", "purpur_pillar", "end_stone_bricks",
+    # Dirt Family
+    "coarse_dirt", "rooted_dirt", "podzol", "mycelium", "mud", "packed_mud", "mud_bricks", 
+    "dripstone_block", "sculk",
+    # Misc Blocks
+    "hay_block", "dried_kelp_block", "sponge", "honeycomb_block", "slime_block", "honey_block", 
+    "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern", "pearlescent_froglight", 
+    "verdant_froglight", "ochre_froglight", "bamboo_mosaic", 
 ]
 
+# Blocks added by newer Minecraft versions — must match generate_data.py
+if MC >= (1, 21, 4):
+    MATERIALS += [
+        "pale_oak_leaves", "pale_moss_block", "pale_oak_log", "pale_oak_planks",
+        "resin_block", "resin_bricks", "chiseled_resin_bricks",
+    ]
+if MC >= (26, 2):
+    MATERIALS += [
+        "cinnabar", "polished_cinnabar", "cinnabar_bricks", "chiseled_cinnabar",
+        "sulfur", "potent_sulfur", "polished_sulfur", "sulfur_bricks", "chiseled_sulfur",
+    ]
+if MC >= (26, 3):
+    MATERIALS += [
+        "yellow_poplar_leaves", "red_poplar_leaves", "orange_poplar_leaves",
+        "poplar_log", "poplar_planks",
+    ]
+if MC >= (26, 4):
+    MATERIALS += [
+        "polished_calcite", "polished_calcite_bricks", "calcite_pillar",
+        "packed_ice_bricks", "chiseled_packed_ice", "snow_bricks",
+    ]
+
+# Greyscale textures that get their colour from a tint in game.
+# Cherry, azalea, pale oak and poplar leaves are coloured already, so not listed.
+TINTED_MATERIALS = {
+    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
+    "acacia_leaves", "dark_oak_leaves", "mangrove_leaves",
+}
+
+EXTRA_TEXTURES = {
+    "honey_block": {"bottom": ("honey_block_bottom",        False)},
+    "grass_block": {"overlay": ("grass_block_side_overlay", False)},
+}
+
 TEXTURE_OVERRIDES = {
-    "grass_block":    "grass_block_side",
-    "bamboo_block":   "bamboo_planks",
-    "crimson_stem":   "crimson_stem",
-    "warped_stem":    "warped_stem",
+    "grass_block":   "grass_block_side",
+    "bamboo_block":  "bamboo_planks",
+    "crimson_stem":  "crimson_stem",
+    "warped_stem":   "warped_stem",
     "crimson_planks": "crimson_planks",
     "warped_planks":  "warped_planks",
-    "basalt":         "basalt_side",
-    "magma_block":    "magma",
-    "quartz_block":   "quartz_block_side",
+    "basalt":       "basalt_side",
+    "magma_block":   "magma",
+    "quartz_block":  "quartz_block_side",
     "snow_block":     "snow",
+    "podzol":       "podzol_side",
+    "mycelium":     "mycelium_side",
+    "polished_basalt":       "polished_basalt_side",
+    "bone_block":            "bone_block_side",
+    "hay_block":             "hay_block_side",
+    "purpur_pillar":         "purpur_pillar_side" if MC >= (26, 2) else "purpur_pillar",
+    "honey_block":           "honey_block_side",
+    "dried_kelp_block":      "dried_kelp_side",
+    "smooth_quartz":         "quartz_block_bottom",
+    "pearlescent_froglight": "pearlescent_froglight_side",
+    "verdant_froglight":     "verdant_froglight_side",
+    "ochre_froglight":       "ochre_froglight_side",
+    "grass_block":           "grass_block_side",
+    "calcite_pillar":        "calcite_pillar_side",
 }
 
 LOG_TOP_TEXTURES = {
-    "oak_log":       "oak_log_top",
-    "spruce_log":    "spruce_log_top",
-    "birch_log":     "birch_log_top",
-    "jungle_log":    "jungle_log_top",
-    "acacia_log":    "acacia_log_top",
-    "dark_oak_log":  "dark_oak_log_top",
-    "mangrove_log":  "mangrove_log_top",
-    "cherry_log":    "cherry_log_top",
-    "bamboo_block":  "bamboo_planks",
-    "crimson_stem":  "crimson_stem_top",
-    "warped_stem":   "warped_stem_top",
-    "grass_block":   "grass_block_top",
-    "basalt":        "basalt_top",
-    "quartz_block":  "quartz_block_top",
+    "oak_log":      "oak_log_top",
+    "spruce_log":   "spruce_log_top",
+    "birch_log":    "birch_log_top",
+    "jungle_log":   "jungle_log_top",
+    "acacia_log":   "acacia_log_top",
+    "dark_oak_log": "dark_oak_log_top",
+    "mangrove_log": "mangrove_log_top",
+    "cherry_log":   "cherry_log_top",
+    "bamboo_block": "bamboo_planks",
+    "crimson_stem": "crimson_stem_top",
+    "warped_stem":  "warped_stem_top",
+    "grass_block":  "grass_block_top",
+    "basalt":       "basalt_top",
+    "quartz_block": "quartz_block_top",
     "sandstone":     "sandstone_top",
     "red_sandstone": "red_sandstone_top",
-    "pale_oak_log":    "pale_oak_log_top",
+    "polished_basalt":       "polished_basalt_top",
+    "bone_block":            "bone_block_top",
+    "hay_block":             "hay_block_top",
+    "podzol":                "podzol_top",
+    "mycelium":              "mycelium_top",
+    "purpur_pillar":         "purpur_pillar_top",
+    "pearlescent_froglight": "pearlescent_froglight_top",
+    "verdant_froglight":     "verdant_froglight_top",
+    "ochre_froglight":       "ochre_froglight_top",
+    "dried_kelp_block":      "dried_kelp_top",
+    "honey_block":           "honey_block_top",
+    "chiseled_tuff":         "chiseled_tuff_top",
+    "chiseled_quartz_block": "chiseled_quartz_block_top",
+    "grass_block":           "grass_block_top",
 }
-
-
-# -------------------------------------------------------------------------
-# TINTED MATERIALS — blocks whose color is applied by the biome at runtime.
-# These are grayscale textures (leaves, grass etc.) — we preserve their
-# alpha channel exactly and skip border darkening so transparency is kept.
-# -------------------------------------------------------------------------
-TINTED_MATERIALS = {
-    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
-    "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves",
-    "pale_oak_leaves", "azalea_leaves", "flowering_azalea_leaves",
-}
+if MC >= (1, 21, 4):
+    LOG_TOP_TEXTURES["pale_oak_log"]   = "pale_oak_log_top"
+if MC >= (26, 3):
+    LOG_TOP_TEXTURES["poplar_log"]     = "poplar_log_top"
+if MC >= (26, 4):
+    LOG_TOP_TEXTURES["calcite_pillar"] = "calcite_pillar_top"
 
 COMPRESSED_ITEM_TEXTURES = {
     "compressed_raw_iron":        "raw_iron",
@@ -157,8 +257,75 @@ COMPRESSED_ITEM_TEXTURES = {
     "compressed_gold_nugget":     "gold_nugget",
     "compressed_coal":            "coal",
     "compressed_blaze_rod":       "blaze_rod",
-    "compressed_resin_clump":     "resin_clump",
+    "compressed_charcoal":        "charcoal",
+    "compressed_gunpowder":       "gunpowder",
+    "compressed_rotten_flesh":    "rotten_flesh",
+    "compressed_arrow":           "arrow",
+    "compressed_bone_meal":       "bone_meal",
+    "compressed_spider_eye":      "spider_eye",
+    "compressed_ender_pearl":     "ender_pearl",
+    "compressed_blaze_powder":    "blaze_powder",
+    "compressed_slime_ball":      "slime_ball",
+    "compressed_phantom_membrane": "phantom_membrane",
+    "compressed_ghast_tear":      "ghast_tear",
+    "compressed_echo_shard":      "echo_shard",
+    "compressed_shulker_shell":   "shulker_shell",
+    "compressed_breeze_rod":      "breeze_rod",
+    "compressed_netherite_scrap": "netherite_scrap",
+    "compressed_paper":           "paper",
+    "compressed_sugar":           "sugar",
+    "compressed_sugar_cane":      "sugar_cane",
+    "compressed_wheat":           "wheat",
+    "compressed_wheat_seeds":     "wheat_seeds",
+    "compressed_carrot":          "carrot",
+    "compressed_potato":          "potato",
+    "compressed_beetroot":        "beetroot",
+    "compressed_melon_slice":     "melon_slice",
+    "compressed_kelp":            "kelp",
+    "compressed_dried_kelp":      "dried_kelp",
+    "compressed_nether_wart":     "nether_wart",
+    "compressed_cocoa_beans":     "cocoa_beans",
+    "compressed_bamboo":          "bamboo",
+    "compressed_sweet_berries":   "sweet_berries",
+    "compressed_glow_berries":    "glow_berries",
+    "compressed_white_dye":       "white_dye",
+    "compressed_light_gray_dye":  "light_gray_dye",
+    "compressed_gray_dye":        "gray_dye",
+    "compressed_black_dye":       "black_dye",
+    "compressed_brown_dye":       "brown_dye",
+    "compressed_red_dye":         "red_dye",
+    "compressed_orange_dye":      "orange_dye",
+    "compressed_yellow_dye":      "yellow_dye",
+    "compressed_lime_dye":        "lime_dye",
+    "compressed_green_dye":       "green_dye",
+    "compressed_cyan_dye":        "cyan_dye",
+    "compressed_light_blue_dye":  "light_blue_dye",
+    "compressed_blue_dye":        "blue_dye",
+    "compressed_purple_dye":      "purple_dye",
+    "compressed_magenta_dye":     "magenta_dye",
+    "compressed_pink_dye":        "pink_dye",
+    "compressed_clay_ball":       "clay_ball",
+    "compressed_brick":           "brick",
+    "compressed_nether_brick":    "nether_brick",
+    "compressed_snowball":        "snowball",
+    "compressed_honeycomb":       "honeycomb",
+    "compressed_rabbit_hide":     "rabbit_hide",
+    "compressed_ink_sac":         "ink_sac",
+    "compressed_glow_ink_sac":    "glow_ink_sac",
+    "compressed_egg":             "egg",
 }
+
+# Items added by newer Minecraft versions — must match generate_data.py
+if MC >= (1, 21, 4):
+    COMPRESSED_ITEM_TEXTURES["compressed_resin_clump"]   = "resin_clump"
+    COMPRESSED_ITEM_TEXTURES["compressed_resin_brick"]   = "resin_brick"
+if MC >= (1, 21, 5):
+    COMPRESSED_ITEM_TEXTURES["compressed_blue_egg"]      = "blue_egg"
+    COMPRESSED_ITEM_TEXTURES["compressed_brown_egg"]     = "brown_egg"
+if MC >= (1, 21, 9):
+    COMPRESSED_ITEM_TEXTURES["compressed_copper_nugget"] = "copper_nugget"
+if MC >= (26, 4):
+    COMPRESSED_ITEM_TEXTURES["compressed_ice_ball"]      = "ice_ball"
 
 # -------------------------------------------------------------------------
 # TOOL ITEM TEXTURES
@@ -173,6 +340,9 @@ TOOL_MATERIALS = {
     "diamond":   "diamond",
     "netherite": "netherite",
 }
+
+if MC >= (1, 21, 9):
+    TOOL_MATERIALS["copper"] = "copper"
 
 TOOL_TYPES = ["sword", "pickaxe", "axe", "shovel", "hoe"]
 
@@ -192,6 +362,9 @@ ARMOR_MATERIALS = {
     "diamond":   "diamond",
     "netherite": "netherite",
 }
+
+if MC >= (1, 21, 9):
+    ARMOR_MATERIALS["copper"] = "copper"
 
 ARMOR_PIECES = ["helmet", "chestplate", "leggings", "boots"]
 
@@ -213,6 +386,8 @@ ARMOR_LAYER_SOURCES = {
     "diamond":   "diamond",
     "netherite": "netherite",
 }
+if MC >= (1, 21, 9):
+    ARMOR_LAYER_SOURCES["copper"] = "copper"
 
 
 # -------------------------------------------------------------------------
@@ -229,7 +404,6 @@ COMPRESSED_ORE_TEXTURES = {
     "compressed_lapis_ore":    "deepslate_lapis_ore",
     "compressed_redstone_ore": "deepslate_redstone_ore",
 }
-
 
 # -------------------------------------------------------------------------
 # NETHER ORE TEXTURES — use vanilla nether ore textures as base
@@ -259,19 +433,15 @@ def find_minecraft_jar():
     else:
         candidates.append(Path.home() / ".minecraft" / "versions")
 
-    jars = []
     for base in candidates:
-        if base.exists():
-            jars.extend(base.glob("*/*.jar"))
+        jar = base / MC_VERSION / f"{MC_VERSION}.jar"
+        if jar.exists():
+            print(f"  Found Minecraft jar: {jar}")
+            return jar
 
-    release_jars = [j for j in jars if j.parent.name[0].isdigit()]
-    release_jars.sort(key=lambda p: p.parent.name, reverse=True)
-
-    if not release_jars:
-        raise FileNotFoundError("Could not find a Minecraft jar. Launch Minecraft at least once first.")
-
-    print(f"  Found Minecraft jar: {release_jars[0]}")
-    return release_jars[0]
+    raise FileNotFoundError(
+        f"Could not find the Minecraft {MC_VERSION} jar. Launch {MC_VERSION} once "
+        "from the Minecraft launcher, then run this script again.")
 
 
 def find_mod_resource_path():
@@ -306,6 +476,7 @@ def extract_all_textures(jar_path):
     tool_textures  = {}
     armor_item_textures  = {}
     armor_layer_textures = {}
+    extra_textures = {}
 
     with zipfile.ZipFile(jar_path, "r") as jar:
 
@@ -318,6 +489,15 @@ def extract_all_textures(jar_path):
                 print(f"    v {material}")
             else:
                 print(f"    x {material} -- not found, skipping")
+        print("\n  Extra block textures:")
+        for material, extras in EXTRA_TEXTURES.items():
+            for suffix, (stem, tinted) in extras.items():
+                img = extract_from_jar(jar, "block", stem)
+                if img:
+                    extra_textures[(material, suffix)] = img
+                    print(f"    v {material}_{suffix}")
+                else:
+                    print(f"    x {material}_{suffix} -- '{stem}.png' not found")
 
         print("\n  Block top textures:")
         for material, top_stem in LOG_TOP_TEXTURES.items():
@@ -402,7 +582,7 @@ def extract_all_textures(jar_path):
 
         ore_textures.update(nether_ore_extra)
 
-    return side_textures, top_textures, item_textures, tool_textures, armor_item_textures, armor_layer_textures, ore_textures, catalyst_iron, catalyst_redstone
+    return side_textures, top_textures, extra_textures, item_textures, tool_textures, armor_item_textures, armor_layer_textures, ore_textures, catalyst_iron, catalyst_redstone
 
 # =============================================================================
 # TEXTURE PROCESSING
@@ -450,27 +630,31 @@ def apply_effects_no_border(base_image, tier_index):
     result.putalpha(a)
     return result
 
-
-
 def apply_tier_effects_tinted(base_image, tier_index):
-    """
-    For tinted/transparent textures like leaves.
-    - Preserves alpha channel exactly (no border darkening on transparent pixels)
-    - Applies only brightness darkening — no saturation change since tinted
-      blocks get their color from the biome at runtime
-    - Border darkening is skipped entirely to keep transparency intact
-    """
+    """Greyscale texture coloured by a tint at runtime. Brightness only - 
+    saturation does nothing on greyscale and the colour arrives from the tint."""
     r, g, b, a = base_image.split()
     rgb = Image.merge("RGB", (r, g, b))
-    # Only darken slightly — don't change saturation on grayscale tinted textures
     rgb = ImageEnhance.Brightness(rgb).enhance(TIER_BRIGHTNESS[tier_index])
     result = rgb.convert("RGBA")
-    result.putalpha(a)  # Restore original alpha — no border darkening
+    result.putalpha(a)
     return result
 
 # =============================================================================
 # OUTPUT
 # =============================================================================
+
+def write_extra_textures(extra_textures, resource_path):
+    """Third/fourth textures (honey bottom, grass side overlay)."""
+    out_base = resource_path / "assets" / MOD_ID / "textures" / "block"
+    out_base.mkdir(parents=True, exist_ok=True)
+    for (material, suffix), base_img in extra_textures.items():
+        tinted = EXTRA_TEXTURES[material][suffix][1]
+        for tier_index, prefix in enumerate(TIER_PREFIXES):
+            processed = (apply_tier_effects_tinted(base_img, tier_index)
+                         if tinted else apply_tier_effects(base_img, tier_index))
+            processed.save(out_base / f"{prefix}_{material}_{suffix}.png")
+        print(f"    v {material}_{suffix}{'  (tinted)' if tinted else ''}")
 
 def write_block_textures(side_textures, top_textures, resource_path):
     out_base = resource_path / "assets" / MOD_ID / "textures" / "block"
@@ -553,12 +737,6 @@ def write_armor_layer_textures(armor_layer_textures, resource_path):
         print(f"    v {name}")
 
 
-
-# Set to "1.21.4" for 1.21.4+ (equipment JSONs go in assets/<mod>/equipment/)
-# Set to "1.21.1" for 1.21.2/1.21.3 (equipment JSONs go in assets/<mod>/models/equipment/)
-EQUIPMENT_MC_VERSION = "1.21.4"  # Change to "1.21.4" for 1.21.4+
-
-
 def write_equipment_jsons(resource_path):
     """
     Generate equipment client info JSON files for armor rendering.
@@ -566,7 +744,7 @@ def write_equipment_jsons(resource_path):
     1.21.4+:       assets/<modid>/equipment/<name>.json
     The JSON format is the same — only the folder changed.
     """
-    if EQUIPMENT_MC_VERSION == "1.21.4":
+    if MC >= (1, 21, 4):
         out_base = resource_path / "assets" / MOD_ID / "equipment"
     else:
         out_base = resource_path / "assets" / MOD_ID / "models" / "equipment"
@@ -685,7 +863,7 @@ def generate_preview(side_textures, top_textures, item_textures, out_path):
 
 def main():
     print("=" * 60)
-    print("  Ultimate Compression -- Texture Generator v6")
+    print(f"  Ultimate Compression -- Texture Generator v7  (Minecraft {MC_VERSION})")
     print("=" * 60)
 
     print("\n[1/4] Locating paths...")
@@ -694,10 +872,11 @@ def main():
     print(f"  Mod resources: {resource_path}")
 
     print("\n[2/4] Extracting vanilla textures...")
-    (side_textures, top_textures, item_textures,
+    (side_textures, top_textures, extra_textures, item_textures,
      tool_textures, armor_item_textures, armor_layer_textures,
      ore_textures, catalyst_iron, catalyst_redstone) = extract_all_textures(jar_path)
     print(f"\n  {len(side_textures)} block, {len(top_textures)} top, "
+          f"{len(extra_textures)} extra, "
           f"{len(item_textures)} item, {len(tool_textures)} tool, "
           f"{len(armor_item_textures)} armor item, "
           f"{len(armor_layer_textures)} armor layer, "
@@ -707,7 +886,7 @@ def main():
     preview_path = Path(__file__).parent / "texture_preview.png"
     generate_preview(side_textures, top_textures, item_textures, preview_path)
 
-    block_files       = (len(side_textures) + len(top_textures)) * len(TIER_PREFIXES)
+    block_files       = (len(side_textures) + len(top_textures) + len(extra_textures)) * len(TIER_PREFIXES)
     item_files        = len(item_textures)
     tool_files        = len(tool_textures)
     armor_item_files  = len(armor_item_textures)
@@ -724,6 +903,8 @@ def main():
     if answer == "y":
         print("\n  Writing block textures...")
         write_block_textures(side_textures, top_textures, resource_path)
+        print("\n  Writing extra block textures...")
+        write_extra_textures(extra_textures, resource_path)
         print("\n  Writing item textures...")
         write_item_textures(item_textures, resource_path, jar_path)
         print("\n  Writing tool textures...")
@@ -732,8 +913,9 @@ def main():
         write_armor_item_textures(armor_item_textures, resource_path)
         print("\n  Writing armor layer textures...")
         write_armor_layer_textures(armor_layer_textures, resource_path)
-        print("\n  Writing equipment JSONs (1.21.2+ armor)...")
-        write_equipment_jsons(resource_path)
+        if MC >= (1, 21, 2):
+            print("\n  Writing equipment JSONs (1.21.2+ armor)...")
+            write_equipment_jsons(resource_path)
         print("\n  Writing ore textures...")
         write_ore_textures(ore_textures, resource_path)
         print("\n  Writing compression catalyst texture...")

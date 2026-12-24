@@ -62,6 +62,7 @@ public class UCFuelHandler {
         addFuel("black_wool",      100);
         addFuel("stick",           100);
         addFuel("coal",            1600);
+        addFuel("charcoal",        1600);
         addFuel("blaze_rod",       2400);
     }
 

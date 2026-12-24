@@ -28,11 +28,22 @@ import json
 from pathlib import Path
 
 # =============================================================================
-# VERSION FLAG
-# Set to "1.21.4" for 1.21.4+ (uses assets/<mod>/items/ client item JSONs)
-# Set to "1.21.1" for 1.21.1/1.21.2/1.21.3 (uses assets/<mod>/models/item/)
+# MINECRAFT VERSION — the only line that differs between project folders.
+#
+# The rest of this script is identical everywhere: the version decides which
+# materials exist and which JSON format is written. To move to a new version,
+# copy this file over and change this line.
 # =============================================================================
-MC_VERSION = "1.21.4"  # Change to "1.21.4" for 1.21.4+
+
+MC_VERSION = "1.21.8"
+
+MC = tuple(int(part) for part in MC_VERSION.split("."))
+
+RECIPE_ITEM_OBJECTS = MC < (1, 21, 2)    # ingredients as {"item": id} instead of "id"
+CLIENT_ITEM_JSONS   = MC >= (1, 21, 4)   # assets/<mod>/items/*.json exist
+HAS_CUTOUT_MIPPED   = MC < (1, 21, 11)   # removed in 1.21.11, plain cutout replaces it
+HAS_RENDER_TYPE     = MC < (26, 1)       # 26.1+ picks the layer from the texture itself
+NEW_LOOT_FORMAT     = MC >= (26, 3)      # "condition"/"type" instead of "conditions"/"condition"
 
 # =============================================================================
 # CONFIGURATION
@@ -46,10 +57,9 @@ TAB_DISPLAY_NAME = "Ultimate Compression"
 
 STANDARD_MATERIALS = [
     # Vanilla blocks
-    "stone", "cobblestone", "dirt", "sand", "gravel",
+    "stone", "cobblestone", "dirt", "grass_block", "sand", "gravel",
     "netherrack", "soul_sand", "soul_soil", "blackstone", "deepslate",
     "calcite", "tuff", "obsidian", "basalt", "glowstone", "magma_block", 
-    "quartz_block",
     # Stone variants
     "andesite", "diorite", "granite", "cobbled_deepslate",
     # Ore blocks
@@ -83,31 +93,238 @@ STANDARD_MATERIALS = [
     # Natural blocks
     "sandstone", "red_sandstone", "ice", "packed_ice", "blue_ice", "clay", 
     "snow_block", "moss_block", "end_stone",
-    # Leaves
-    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves", "acacia_leaves",
-    "dark_oak_leaves", "mangrove_leaves", "cherry_leaves", "pale_oak_leaves", 
-    "azalea_leaves", "flowering_azalea_leaves",
-    # New in 1.21.4
-    "pale_moss_block", "pale_oak_log", "pale_oak_planks", "resin_block",
+    # Processed Stone
+    "smooth_stone", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", 
+    "chiseled_stone_bricks", "mossy_cobblestone", "polished_andesite", "polished_diorite", 
+    "polished_granite", "polished_deepslate", "deepslate_bricks", "deepslate_tiles", 
+    "chiseled_deepslate", "polished_tuff", "tuff_bricks", "polished_blackstone", 
+    "polished_blackstone_bricks", "gilded_blackstone", "smooth_basalt", "polished_basalt",
+    # Oxidized Copper Blocks
+    "exposed_copper", "weathered_copper", "oxidized_copper", "cut_copper", "exposed_cut_copper", 
+    "weathered_cut_copper", "oxidized_cut_copper", 
+    # Processed Nether Blocks
+    "nether_bricks", "red_nether_bricks", "nether_wart_block", "warped_wart_block", "shroomlight", 
+    "crying_obsidian", "bone_block", "smooth_quartz", "quartz_bricks", 
+    # (Processed) End Blocks
+    "purpur_block", "end_stone_bricks",
+    # Dirt Family
+    "coarse_dirt", "rooted_dirt", "mud", "packed_mud", "mud_bricks", 
+    "dripstone_block", "sculk",
+    # Misc Blocks
+    "sponge", "honeycomb_block", "slime_block", 
+    "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern", "bamboo_mosaic",
 ]
 
 TOP_BOTTOM_MATERIALS = [
-    "sandstone", "red_sandstone",
+    "sandstone", "red_sandstone", "podzol", "mycelium", "grass_block", "dried_kelp_block", 
+    "honey_block", "quartz_block", "chiseled_tuff", "chiseled_quartz_block",
 ]
 
 LOG_MATERIALS = [
     "oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log",
     "dark_oak_log", "mangrove_log", "cherry_log", "bamboo_block", 
-    "crimson_stem", "warped_stem", "basalt", "pale_oak_log",
+    "crimson_stem", "warped_stem", "basalt", "polished_basalt", "bone_block",
+    "hay_block", "purpur_pillar", "pearlescent_froglight", "verdant_froglight",
+    "ochre_froglight",
 ]
 
-# Leaves need cutout_mipped render type and biome tint
+GLASS_MATERIALS = {
+    "glass", "tinted_glass",
+    "white_stained_glass", "orange_stained_glass", "magenta_stained_glass",
+    "light_blue_stained_glass", "yellow_stained_glass", "lime_stained_glass",
+    "pink_stained_glass", "gray_stained_glass", "light_gray_stained_glass",
+    "cyan_stained_glass", "purple_stained_glass", "blue_stained_glass",
+    "brown_stained_glass", "green_stained_glass", "red_stained_glass",
+    "black_stained_glass",
+}
+
 LEAVES_MATERIALS = {
-    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves", "acacia_leaves",
-    "dark_oak_leaves", "mangrove_leaves", "cherry_leaves", "pale_oak_leaves",
+    "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
+    "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "cherry_leaves",
     "azalea_leaves", "flowering_azalea_leaves",
 }
 
+TERRACOTTA_MATERIALS = {
+    "terracotta",
+    "white_terracotta", "orange_terracotta", "magenta_terracotta",
+    "light_blue_terracotta", "yellow_terracotta", "lime_terracotta",
+    "pink_terracotta", "gray_terracotta", "light_gray_terracotta",
+    "cyan_terracotta", "purple_terracotta", "blue_terracotta",
+    "brown_terracotta", "green_terracotta", "red_terracotta",
+    "black_terracotta",
+}
+
+# -------------------------------------------------------------------------
+# Blocks added by newer Minecraft versions.
+# -------------------------------------------------------------------------
+if MC >= (1, 21, 4):
+    STANDARD_MATERIALS += [
+        "pale_moss_block", "pale_oak_planks",
+        "resin_block", "resin_bricks", "chiseled_resin_bricks",
+    ]
+    LOG_MATERIALS    += ["pale_oak_log"]
+    LEAVES_MATERIALS |= {"pale_oak_leaves"}
+
+if MC >= (26, 2):
+    STANDARD_MATERIALS += [
+        "cinnabar", "polished_cinnabar", "cinnabar_bricks", "chiseled_cinnabar",
+        "sulfur", "potent_sulfur", "polished_sulfur", "sulfur_bricks", "chiseled_sulfur",
+    ]
+
+if MC >= (26, 3):
+    STANDARD_MATERIALS += ["poplar_planks"]
+    LOG_MATERIALS      += ["poplar_log"]
+    LEAVES_MATERIALS   |= {"yellow_poplar_leaves", "red_poplar_leaves", "orange_poplar_leaves"}
+
+if MC >= (26, 4):
+    STANDARD_MATERIALS += [
+        "polished_calcite", "polished_calcite_bricks",
+        "packed_ice_bricks", "chiseled_packed_ice", "snow_bricks",
+    ]
+    LOG_MATERIALS += ["calcite_pillar"]
+
+MODEL_PARENTS = {m: "minecraft:block/leaves" for m in LEAVES_MATERIALS}
+
+# Custom Block Models
+def _box(frm, to, faces):
+    return {"from": frm, "to": to, "faces": faces}
+
+
+def model_dried_kelp(name, tier_index):
+    """Mirrored UV on south/east so the ribbon wraps symmetrically."""
+    side = f"{MOD_ID}:block/{name}"
+    top  = f"{MOD_ID}:block/{name}_top"
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": side, "down": top, "up": top,
+                     "north": side, "south": side, "east": side, "west": side},
+        "elements": [_box([0, 0, 0], [16, 16, 16], {
+            "down":  {"texture": "#down",  "cullface": "down"},
+            "up":    {"texture": "#up",    "cullface": "up"},
+            "north": {"texture": "#north", "cullface": "north"},
+            "south": {"uv": [16, 0, 0, 16], "texture": "#south", "cullface": "south"},
+            "west":  {"texture": "#west",  "cullface": "west"},
+            "east":  {"uv": [16, 0, 0, 16], "texture": "#east",  "cullface": "east"},
+        })]
+    }
+
+
+def model_grass(name, tier_index):
+    """Tinted top + tinted side overlay, dirt bottom — as vanilla grass."""
+    side    = f"{MOD_ID}:block/{name}"
+    top     = f"{MOD_ID}:block/{name}_top"
+    overlay = f"{MOD_ID}:block/{name}_overlay"
+    bottom  = f"{MOD_ID}:block/{registry_name('dirt', tier_index)}"
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": bottom, "bottom": bottom,
+                     "top": top, "side": side, "overlay": overlay},
+        "elements": [
+            _box([0, 0, 0], [16, 16, 16], {
+                "down":  {"texture": "#bottom", "cullface": "down"},
+                "up":    {"texture": "#top", "cullface": "up", "tintindex": 0},
+                "north": {"texture": "#side", "cullface": "north"},
+                "south": {"texture": "#side", "cullface": "south"},
+                "west":  {"texture": "#side", "cullface": "west"},
+                "east":  {"texture": "#side", "cullface": "east"},
+            }),
+            _box([0, 0, 0], [16, 16, 16], {
+                d: {"texture": "#overlay", "tintindex": 0, "cullface": d}
+                for d in ("north", "south", "west", "east")
+            }),
+        ]
+    }
+
+
+def model_slime(name, tier_index):
+    """Inner cube inside a translucent shell — the vanilla slime look."""
+    tex = f"{MOD_ID}:block/{name}"
+    inner = {d: {"uv": [3, 3, 13, 13], "texture": "#texture"}
+             for d in ("down", "up", "north", "south", "west", "east")}
+    outer = {d: {"uv": [0, 0, 16, 16], "texture": "#texture", "cullface": d}
+             for d in ("down", "up", "north", "south", "west", "east")}
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": tex, "texture": tex},
+        "elements": [_box([3, 3, 3], [13, 13, 13], inner),
+                     _box([0, 0, 0], [16, 16, 16], outer)]
+    }
+
+
+def model_honey(name, tier_index):
+    """Translucent outer shell with an inset core, as vanilla honey."""
+    side   = f"{MOD_ID}:block/{name}"
+    top    = f"{MOD_ID}:block/{name}_top"
+    bottom = f"{MOD_ID}:block/{name}_bottom"
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": top, "down": bottom, "up": top, "side": side},
+        "elements": [
+            _box([0, 0, 0], [16, 16, 16], {
+                d: {"texture": "#down", "cullface": d}
+                for d in ("down", "up", "north", "south", "west", "east")
+            }),
+            _box([1, 1, 1], [15, 15, 15], {
+                "down":  {"uv": [1, 1, 15, 15], "texture": "#down"},
+                "up":    {"uv": [1, 1, 15, 15], "texture": "#up"},
+                "north": {"uv": [1, 1, 15, 15], "texture": "#side"},
+                "south": {"uv": [1, 1, 15, 15], "texture": "#side"},
+                "west":  {"uv": [1, 1, 15, 15], "texture": "#side"},
+                "east":  {"uv": [1, 1, 15, 15], "texture": "#side"},
+            }),
+        ]
+    }
+
+CUSTOM_MODELS = {
+    "dried_kelp_block": model_dried_kelp,
+    "grass_block":      model_grass,
+    "slime_block":      model_slime,
+    "honey_block":      model_honey,
+}
+
+RENDER_TYPES = {
+    "glass":        "minecraft:cutout",
+    "tinted_glass": "minecraft:translucent",
+}
+
+for _c in ["white", "orange", "magenta", "light_blue", "yellow", "lime",
+           "pink", "gray", "light_gray", "cyan", "purple", "blue",
+           "brown", "green", "red", "black"]:
+    RENDER_TYPES[f"{_c}_stained_glass"] = "minecraft:translucent"
+for _m in LEAVES_MATERIALS:
+    RENDER_TYPES[_m] = "minecraft:cutout_mipped"
+
+RENDER_TYPES["slime_block"] = "minecraft:translucent"
+RENDER_TYPES["honey_block"] = "minecraft:translucent"
+RENDER_TYPES["grass_block"] = "minecraft:cutout_mipped"
+
+if not HAS_CUTOUT_MIPPED:
+    RENDER_TYPES = {m: t.replace("cutout_mipped", "cutout") for m, t in RENDER_TYPES.items()}
+if not HAS_RENDER_TYPE:
+    RENDER_TYPES = {}
+
+# 26.1+: vanilla marks clear and stained glass as translucent on the texture.
+# Tinted glass is detected automatically and has no flag.
+FORCE_TRANSLUCENT = GLASS_MATERIALS - {"tinted_glass"} if not HAS_RENDER_TYPE else set()
+
+# -------------------------------------------------------------------------
+# Inventory tints (1.21.4+), same values as the vanilla items/*.json files.
+# Leaves that are not listed (cherry, azalea, pale oak, poplar) have coloured
+# textures already and must not get a tint.
+# Placed blocks are tinted by UCClientSetup, not here.
+# -------------------------------------------------------------------------
+ITEM_TINTS = {
+    "oak_leaves":      {"type": "minecraft:constant", "value": -12012264},
+    "jungle_leaves":   {"type": "minecraft:constant", "value": -12012264},
+    "acacia_leaves":   {"type": "minecraft:constant", "value": -12012264},
+    "dark_oak_leaves": {"type": "minecraft:constant", "value": -12012264},
+    "birch_leaves":    {"type": "minecraft:constant", "value": -8345771},
+    "spruce_leaves":   {"type": "minecraft:constant", "value": -10380959},
+    "mangrove_leaves": {"type": "minecraft:constant", "value": -7158200},
+    "grass_block":     {"type": "minecraft:grass", "downfall": 1.0, "temperature": 0.5},
+}
+
+STANDARD_MATERIALS += (sorted(GLASS_MATERIALS) + sorted(LEAVES_MATERIALS) + sorted(TERRACOTTA_MATERIALS))
 ALL_MATERIALS = STANDARD_MATERIALS + TOP_BOTTOM_MATERIALS + LOG_MATERIALS
 
 # -------------------------------------------------------------------------
@@ -117,8 +334,13 @@ VANILLA_CONFLICTS = {
     "iron_ingot", "gold_ingot", "copper_ingot", "diamond", "emerald",
     "lapis_lazuli", "redstone", "coal", "netherite_ingot",
     "iron_nugget", "gold_nugget", "quartz", "bone", "string",
-    "raw_iron", "raw_gold", "raw_copper", "resin_clump",
+    "raw_iron", "raw_gold", "raw_copper", "wheat", "slime_ball", 
+    "bone_meal", "dried_kelp", "nether_wart", "bamboo", "melon_slice",
 }
+if MC >= (1, 21, 4):
+    VANILLA_CONFLICTS |= {"resin_clump"}
+if MC >= (1, 21, 9):
+    VANILLA_CONFLICTS |= {"copper_nugget"}
 
 # -------------------------------------------------------------------------
 # Blocks that already have a vanilla 9-in-3x3 recipe.
@@ -127,6 +349,9 @@ VANILLA_CONFLICTS = {
 BLOCK_VANILLA_CONFLICTS = {
     "ice", "packed_ice"
 }
+if MC >= (26, 2):
+    BLOCK_VANILLA_CONFLICTS |= {"sulfur"}
+
 
 COMPRESSED_ITEMS = [
     { "name": "compressed_raw_iron",        "base": "raw_iron",        "burn": 0 },
@@ -152,8 +377,83 @@ COMPRESSED_ITEMS = [
     { "name": "compressed_gold_nugget",     "base": "gold_nugget",     "burn": 0 },
     { "name": "compressed_coal",            "base": "coal",            "burn": 14400 },
     { "name": "compressed_blaze_rod",       "base": "blaze_rod",       "burn": 11200 },
-    { "name": "compressed_resin_clump",     "base": "resin_clump",     "burn": 0 },
+    { "name": "compressed_charcoal",        "base": "charcoal",        "burn": 14400 },
+    { "name": "compressed_gunpowder",       "base": "gunpowder",       "burn": 0 },
+    { "name": "compressed_rotten_flesh",    "base": "rotten_flesh",    "burn": 0 },
+    { "name": "compressed_arrow",           "base": "arrow",           "burn": 0 },
+    { "name": "compressed_bone_meal",       "base": "bone_meal",       "burn": 0 },
+    { "name": "compressed_spider_eye",      "base": "spider_eye",      "burn": 0 },
+    { "name": "compressed_ender_pearl",     "base": "ender_pearl",     "burn": 0 },
+    { "name": "compressed_blaze_powder",    "base": "blaze_powder",    "burn": 0 },
+    { "name": "compressed_slime_ball",      "base": "slime_ball",      "burn": 0 },
+    { "name": "compressed_phantom_membrane","base": "phantom_membrane", "burn": 0 },
+    { "name": "compressed_ghast_tear",      "base": "ghast_tear",      "burn": 0 },
+    { "name": "compressed_echo_shard",      "base": "echo_shard",      "burn": 0 },
+    { "name": "compressed_shulker_shell",   "base": "shulker_shell",   "burn": 0 },
+    { "name": "compressed_breeze_rod",      "base": "breeze_rod",      "burn": 0 },
+    { "name": "compressed_netherite_scrap", "base": "netherite_scrap", "burn": 0 },
+    { "name": "compressed_paper",           "base": "paper",           "burn": 0 },
+    { "name": "compressed_sugar",           "base": "sugar",           "burn": 0 },
+    { "name": "compressed_sugar_cane",      "base": "sugar_cane",      "burn": 0 },
+    { "name": "compressed_wheat",           "base": "wheat",           "burn": 0 },
+    { "name": "compressed_wheat_seeds",     "base": "wheat_seeds",     "burn": 0 },
+    { "name": "compressed_carrot",          "base": "carrot",          "burn": 0 },
+    { "name": "compressed_potato",          "base": "potato",          "burn": 0 },
+    { "name": "compressed_beetroot",        "base": "beetroot",        "burn": 0 },
+    { "name": "compressed_melon_slice",     "base": "melon_slice",     "burn": 0 },
+    { "name": "compressed_kelp",            "base": "kelp",            "burn": 0 },
+    { "name": "compressed_dried_kelp",      "base": "dried_kelp",      "burn": 0 },
+    { "name": "compressed_nether_wart",     "base": "nether_wart",     "burn": 0 },
+    { "name": "compressed_cocoa_beans",     "base": "cocoa_beans",     "burn": 0 },
+    { "name": "compressed_bamboo",          "base": "bamboo",          "burn": 0 },
+    { "name": "compressed_sweet_berries",   "base": "sweet_berries",   "burn": 0 },
+    { "name": "compressed_glow_berries",    "base": "glow_berries",    "burn": 0 },
+    { "name": "compressed_white_dye",       "base": "white_dye",       "burn": 0 },
+    { "name": "compressed_light_gray_dye",  "base": "light_gray_dye",  "burn": 0 },
+    { "name": "compressed_gray_dye",        "base": "gray_dye",        "burn": 0 },
+    { "name": "compressed_black_dye",       "base": "black_dye",       "burn": 0 },
+    { "name": "compressed_brown_dye",       "base": "brown_dye",       "burn": 0 },
+    { "name": "compressed_red_dye",         "base": "red_dye",         "burn": 0 },
+    { "name": "compressed_orange_dye",      "base": "orange_dye",      "burn": 0 },
+    { "name": "compressed_yellow_dye",      "base": "yellow_dye",      "burn": 0 },
+    { "name": "compressed_lime_dye",        "base": "lime_dye",        "burn": 0 },
+    { "name": "compressed_green_dye",       "base": "green_dye",       "burn": 0 },
+    { "name": "compressed_cyan_dye",        "base": "cyan_dye",        "burn": 0 },
+    { "name": "compressed_light_blue_dye",  "base": "light_blue_dye",  "burn": 0 },
+    { "name": "compressed_blue_dye",        "base": "blue_dye",        "burn": 0 },
+    { "name": "compressed_purple_dye",      "base": "purple_dye",      "burn": 0 },
+    { "name": "compressed_magenta_dye",     "base": "magenta_dye",     "burn": 0 },
+    { "name": "compressed_pink_dye",        "base": "pink_dye",        "burn": 0 },
+    { "name": "compressed_clay_ball",       "base": "clay_ball",       "burn": 0 },
+    { "name": "compressed_brick",           "base": "brick",           "burn": 0 },
+    { "name": "compressed_nether_brick",    "base": "nether_brick",    "burn": 0 },
+    { "name": "compressed_snowball",        "base": "snowball",        "burn": 0 },
+    { "name": "compressed_honeycomb",       "base": "honeycomb",       "burn": 0 },
+    { "name": "compressed_rabbit_hide",     "base": "rabbit_hide",     "burn": 0 },
+    { "name": "compressed_ink_sac",         "base": "ink_sac",         "burn": 0 },
+    { "name": "compressed_glow_ink_sac",    "base": "glow_ink_sac",    "burn": 0 },
+    { "name": "compressed_egg",             "base": "egg",             "burn": 0 },
 ]
+
+# Items added by newer Minecraft versions.
+if MC >= (1, 21, 4):
+    COMPRESSED_ITEMS += [
+        { "name": "compressed_resin_clump",   "base": "resin_clump",   "burn": 0 },
+        { "name": "compressed_resin_brick",   "base": "resin_brick",   "burn": 0 },
+    ]
+if MC >= (1, 21, 5):
+    COMPRESSED_ITEMS += [
+        { "name": "compressed_blue_egg",      "base": "blue_egg",      "burn": 0 },
+        { "name": "compressed_brown_egg",     "base": "brown_egg",     "burn": 0 },
+    ]
+if MC >= (1, 21, 9):
+    COMPRESSED_ITEMS += [
+        { "name": "compressed_copper_nugget", "base": "copper_nugget", "burn": 0 },
+    ]
+if MC >= (26, 4):
+    COMPRESSED_ITEMS += [
+        { "name": "compressed_ice_ball",      "base": "ice_ball",      "burn": 0 },
+    ]
 
 # -------------------------------------------------------------------------
 # SMELTING RECIPES — compressed raw ores that can be smelted/blasted
@@ -177,6 +477,7 @@ SMELTING_RECIPES = [
     { "input": "compressed_redstone_ore", "output": "compressed_redstone",   "xp": 0.9, "time": 200 },
     { "input": "compressed_nether_quartz_ore", "output": "compressed_quartz",     "xp": 0.9, "time": 200 },
     { "input": "compressed_nether_gold_ore", "output": "compressed_gold_ingot",    "xp": 0.9, "time": 200 },
+
 ]
 
 LOWERCASE_WORDS = {"a", "an", "the", "of", "in", "on", "at", "and", "or"}
@@ -191,7 +492,7 @@ COMPRESSOR_ID = f"{MOD_ID}:compression_catalyst"
 
 # Diamond pickaxe minimum
 NEEDS_DIAMOND = {
-    "obsidian", "netherite_block", "diamond_block", "emerald_block",
+    "obsidian", "netherite_block", "diamond_block", "emerald_block", "crying_obsidian"
 }
 
 # Iron pickaxe minimum
@@ -204,7 +505,7 @@ NEEDS_IRON = {
 # Materials that drop without any tool — no requiresCorrectToolForDrops
 # Must match NO_TOOL_REQUIRED in UCBlocks.java
 NO_TOOL_MATS = {
-    "dirt", "sand", "gravel", "soul_sand", "soul_soil", "red_sand",
+    "dirt", "grass_block", "grass_block", "sand", "gravel", "soul_sand", "soul_soil", "red_sand",
     "oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log",
     "dark_oak_log", "mangrove_log", "cherry_log", "bamboo_block",
     "crimson_stem", "warped_stem",
@@ -221,9 +522,20 @@ NO_TOOL_MATS = {
     "light_gray_concrete_powder", "gray_concrete_powder", "pink_concrete_powder",
     "magenta_concrete_powder", "brown_concrete_powder", "light_blue_concrete_powder",
     "lime_concrete_powder", "ice", "packed_ice", "blue_ice", "clay", 
-    "snow_block", "moss_block", "pale_moss_block", "pale_oak_log", 
-    "pale_oak_planks", "resin_block",
+    "snow_block", "moss_block", "coarse_dirt", "rooted_dirt", "podzol", "mycelium", 
+    "mud", "packed_mud", "glowstone", "sculk", "hay_block", "dried_kelp_block", 
+    "sponge", "honeycomb_block", "slime_block", "honey_block", "sea_lantern", 
+    "pearlescent_froglight", "verdant_froglight", "ochre_froglight", "bamboo_mosaic"
 }
+
+NO_TOOL_MATS |= GLASS_MATERIALS | LEAVES_MATERIALS
+
+if MC >= (1, 21, 4):
+    NO_TOOL_MATS |= {"pale_moss_block", "pale_oak_log", "pale_oak_planks", "resin_block"}
+if MC >= (26, 3):
+    NO_TOOL_MATS |= {"poplar_log", "poplar_planks"}
+if MC >= (26, 4):
+    NO_TOOL_MATS |= {"packed_ice_bricks", "chiseled_packed_ice", "snow_bricks"}
 
 # Everything else that needs a tool defaults to needs_stone_tool:
 # stone, cobblestone, deepslate, blackstone, calcite, tuff,
@@ -283,6 +595,21 @@ def item_id(material: str, tier_index: int | None) -> str:
     return f"{MOD_ID}:{registry_name(material, tier_index)}"
 
 
+def ingredient(item: str):
+    """Recipe ingredient: an object in 1.21.1, a plain id string from 1.21.2."""
+    return {"item": item} if RECIPE_ITEM_OBJECTS else item
+
+
+def write_client_item(resource_path: Path, name: str, model: str, tint: dict | None = None):
+    """1.21.4+: assets/<mod>/items/<name>.json points the item at its model."""
+    if not CLIENT_ITEM_JSONS:
+        return
+    data = {"type": "minecraft:model", "model": model}
+    if tint is not None:
+        data["tints"] = [tint]
+    write_json(resource_path / "assets" / MOD_ID / "items" / f"{name}.json", {"model": data})
+
+
 def to_title_case(snake_str: str) -> str:
     words = snake_str.split("_")
     return " ".join(
@@ -328,32 +655,41 @@ def generate_block_models(resource_path: Path) -> int:
     for material in STANDARD_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
             name = registry_name(material, tier_index)
-            if material in LEAVES_MATERIALS:
-                write_json(out_base / f"{name}.json", {
-                    "render_type": "minecraft:cutout_mipped",
-                    "parent": "minecraft:block/leaves",
-                    "textures": { "all": f"{MOD_ID}:block/{name}" }
-                })
+            if material in CUSTOM_MODELS:
+                model = CUSTOM_MODELS[material](name, tier_index)
             else:
-                write_json(out_base / f"{name}.json", {
-                    "parent": "minecraft:block/cube_all",
-                    "textures": { "all": f"{MOD_ID}:block/{name}" }
-                })
+                texture = f"{MOD_ID}:block/{name}"
+                if material in FORCE_TRANSLUCENT:
+                    texture = {"force_translucent": True, "sprite": texture}
+                model = {
+                    "parent": MODEL_PARENTS.get(material, "minecraft:block/cube_all"),
+                    "textures": { "all": texture }
+                }
+            if material in RENDER_TYPES:
+                model["render_type"] = RENDER_TYPES[material]
+            write_json(out_base / f"{name}.json", model)
             count += 1
     for material in TOP_BOTTOM_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
             name = registry_name(material, tier_index)
             side = f"{MOD_ID}:block/{name}"
             top  = f"{MOD_ID}:block/{name}_top"
-            write_json(out_base / f"{name}.json", {
-                "parent": "minecraft:block/cube",
-                "textures": {
-                    "particle": side,
-                    "down": top, "up": top,
-                    "north": side, "south": side,
-                    "east": side, "west": side,
+
+            if material in CUSTOM_MODELS:
+                model = CUSTOM_MODELS[material](name, tier_index)
+            else:
+                model = {
+                    "parent": "minecraft:block/cube",
+                    "textures": {
+                        "particle": side,
+                        "down": top, "up": top,
+                        "north": side, "south": side,
+                        "east": side, "west": side,
+                    }
                 }
-            })
+            if material in RENDER_TYPES:
+                model["render_type"] = RENDER_TYPES[material]
+            write_json(out_base / f"{name}.json", model)
             count += 1
     for material in LOG_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
@@ -377,62 +713,37 @@ def generate_block_models(resource_path: Path) -> int:
 # =============================================================================
 
 def generate_item_models_blocks(resource_path: Path) -> int:
-    # Always write the model JSON (needed by both old and new systems)
-    model_base = resource_path / "assets" / MOD_ID / "models" / "item"
+    out_base = resource_path / "assets" / MOD_ID / "models" / "item"
     count = 0
     for material in ALL_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
             name = registry_name(material, tier_index)
-            write_json(model_base / f"{name}.json", {
+            write_json(out_base / f"{name}.json", {
                 "parent": f"{MOD_ID}:block/{name}"
             })
-            if MC_VERSION == "1.21.4":
-                # 1.21.4+ also needs assets/<mod>/items/<name>.json
-                items_base = resource_path / "assets" / MOD_ID / "items"
-                if material in LEAVES_MATERIALS:
-                    # Match vanilla oak_leaves format exactly:
-                    # constant tint with default foliage green (-12012264 signed = 0xFF4E9A18)
-                    write_json(items_base / f"{name}.json", {
-                        "model": {
-                            "type": "minecraft:model",
-                            "model": f"{MOD_ID}:block/{name}",
-                            "tints": [
-                                {
-                                    "type": "minecraft:constant",
-                                    "value": -12012264
-                                }
-                            ]
-                        }
-                    })
-                else:
-                    write_json(items_base / f"{name}.json", {
-                        "model": {
-                            "type": "minecraft:model",
-                            "model": f"{MOD_ID}:block/{name}"
-                        }
-                    })
+            write_client_item(resource_path, name, f"{MOD_ID}:block/{name}",
+                              ITEM_TINTS.get(material))
             count += 1
     return count
 
 
 def generate_item_models_standalone(resource_path: Path) -> int:
-    model_base = resource_path / "assets" / MOD_ID / "models" / "item"
+    out_base = resource_path / "assets" / MOD_ID / "models" / "item"
     count = 0
-    all_items = [e["name"] for e in COMPRESSED_ITEMS] + ["compression_catalyst"]
-    for name in all_items:
-        write_json(model_base / f"{name}.json", {
+    for entry in COMPRESSED_ITEMS:
+        name = entry["name"]
+        write_json(out_base / f"{name}.json", {
             "parent": "minecraft:item/generated",
             "textures": { "layer0": f"{MOD_ID}:item/{name}" }
         })
-        if MC_VERSION == "1.21.4":
-            items_base = resource_path / "assets" / MOD_ID / "items"
-            write_json(items_base / f"{name}.json", {
-                "model": {
-                    "type": "minecraft:model",
-                    "model": f"{MOD_ID}:item/{name}"
-                }
-            })
+        write_client_item(resource_path, name, f"{MOD_ID}:item/{name}")
         count += 1
+    write_json(out_base / "compression_catalyst.json", {
+        "parent": "minecraft:item/generated",
+        "textures": { "layer0": f"{MOD_ID}:item/compression_catalyst" }
+    })
+    write_client_item(resource_path, "compression_catalyst", f"{MOD_ID}:item/compression_catalyst")
+    count += 1
     return count
 
 # =============================================================================
@@ -443,7 +754,7 @@ def make_standard_compress(input_id: str, output_id: str) -> dict:
     return {
         "type": "minecraft:crafting_shaped",
         "pattern": ["###", "###", "###"],
-        "key": { "#": input_id },
+        "key": { "#": ingredient(input_id) },
         "result": { "id": output_id, "count": 1 }
     }
 
@@ -453,8 +764,8 @@ def make_compressor_compress(input_id: str, output_id: str) -> dict:
         "type": "minecraft:crafting_shaped",
         "pattern": ["###", "#C#", "###"],
         "key": {
-            "#": input_id,
-            "C": COMPRESSOR_ID
+            "#": ingredient(input_id),
+            "C": ingredient(COMPRESSOR_ID)
         },
         "result": { "id": output_id, "count": 1 }
     }
@@ -463,7 +774,7 @@ def make_compressor_compress(input_id: str, output_id: str) -> dict:
 def make_decompress(input_id: str, output_id: str, count: int = 9) -> dict:
     return {
         "type": "minecraft:crafting_shapeless",
-        "ingredients": [ input_id ],
+        "ingredients": [ingredient(input_id)],
         "result": { "id": output_id, "count": count }
     }
 
@@ -473,8 +784,8 @@ def make_compressor_recipe() -> dict:
         "type": "minecraft:crafting_shaped",
         "pattern": ["RRR", "RIR", "RRR"],
         "key": {
-            "R": "minecraft:redstone",
-            "I": "minecraft:iron_ingot"
+            "R": ingredient("minecraft:redstone"),
+            "I": ingredient("minecraft:iron_ingot")
         },
         "result": { "id": COMPRESSOR_ID, "count": 1 }
     }
@@ -533,7 +844,7 @@ def generate_item_recipes(resource_path: Path) -> int:
 def make_smelting_recipe(input_id: str, output_id: str, xp: float, time: int) -> dict:
     return {
         "type": "minecraft:smelting",
-        "ingredient": input_id,
+        "ingredient": ingredient(input_id),
         "result": {"id": output_id, "count": 1},
         "experience": xp,
         "cookingtime": time
@@ -543,7 +854,7 @@ def make_smelting_recipe(input_id: str, output_id: str, xp: float, time: int) ->
 def make_blasting_recipe(input_id: str, output_id: str, xp: float, time: int) -> dict:
     return {
         "type": "minecraft:blasting",
-        "ingredient": input_id,
+        "ingredient": ingredient(input_id),
         "result": {"id": output_id, "count": 1},
         "experience": xp,
         "cookingtime": time
@@ -567,9 +878,29 @@ def generate_smelting_recipes(resource_path: Path) -> int:
         count += 2
     return count
 
+
 # =============================================================================
 # 5. LOOT TABLES
 # =============================================================================
+
+def make_block_loot(block_id: str) -> dict:
+    """Drops itself. 26.3 renamed the condition keys; the old ones are ignored there."""
+    entries = [{ "type": "minecraft:item", "name": block_id }]
+    if NEW_LOOT_FORMAT:
+        pool = {
+            "rolls": 1,
+            "entries": entries,
+            "condition": { "type": "minecraft:survives_explosion" }
+        }
+    else:
+        pool = {
+            "rolls": 1,
+            "bonus_rolls": 0,
+            "entries": entries,
+            "conditions": [{ "condition": "minecraft:survives_explosion" }]
+        }
+    return { "type": "minecraft:block", "pools": [pool] }
+
 
 def generate_loot_tables(resource_path: Path) -> int:
     out_base = resource_path / "data" / MOD_ID / "loot_table" / "blocks"
@@ -577,15 +908,7 @@ def generate_loot_tables(resource_path: Path) -> int:
     for material in ALL_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
             name = registry_name(material, tier_index)
-            write_json(out_base / f"{name}.json", {
-                "type": "minecraft:block",
-                "pools": [{
-                    "rolls": 1,
-                    "bonus_rolls": 0,
-                    "entries": [{ "type": "minecraft:item", "name": f"{MOD_ID}:{name}" }],
-                    "conditions": [{ "condition": "minecraft:survives_explosion" }]
-                }]
-            })
+            write_json(out_base / f"{name}.json", make_block_loot(f"{MOD_ID}:{name}"))
             count += 1
     return count
 
@@ -717,6 +1040,12 @@ ARMOR_INGREDIENTS = {
     "netherite": "uc:compressed_netherite_ingot",
 }
 
+if MC >= (1, 21, 9):
+    EQUIPMENT_MATERIALS_TOOLS.append(("copper", "Copper"))
+    EQUIPMENT_MATERIALS_ARMOR.append(("copper", "Copper"))
+    TOOL_INGREDIENTS["copper"]  = "uc:compressed_copper_ingot"
+    ARMOR_INGREDIENTS["copper"] = "uc:compressed_copper_ingot"
+
 # Vanilla shaped patterns for each tool type
 TOOL_PATTERNS = {
     "sword":   ["#", "#", "S"],   # S = stick
@@ -745,9 +1074,9 @@ def generate_equipment_recipes(resource_path: Path) -> int:
             name    = f"compressed_{mat}_{tool}"
             pattern = TOOL_PATTERNS[tool]
             # Build key — tools use # for material and S for stick
-            key = {"#": mat_id}
+            key = {"#": ingredient(mat_id)}
             if any("S" in row for row in pattern):
-                key["S"] = stick_id
+                key["S"] = ingredient(stick_id)
             write_json(out_base / f"{name}.json", {
                 "type": "minecraft:crafting_shaped",
                 "pattern": pattern,
@@ -764,7 +1093,7 @@ def generate_equipment_recipes(resource_path: Path) -> int:
             write_json(out_base / f"{name}.json", {
                 "type": "minecraft:crafting_shaped",
                 "pattern": pattern,
-                "key": {"#": mat_id},
+                "key": {"#": ingredient(mat_id)},
                 "result": {"id": f"{MOD_ID}:{name}", "count": 1}
             })
             count += 1
@@ -773,40 +1102,25 @@ def generate_equipment_recipes(resource_path: Path) -> int:
 
 
 def generate_equipment_item_models(resource_path: Path) -> int:
-    model_base = resource_path / "assets" / MOD_ID / "models" / "item"
+    out_base = resource_path / "assets" / MOD_ID / "models" / "item"
     count = 0
     for mat, _ in EQUIPMENT_MATERIALS_TOOLS:
         for tool, _ in TOOL_TYPES:
             name = f"compressed_{mat}_{tool}"
-            parent = "minecraft:item/handheld"
-            write_json(model_base / f"{name}.json", {
-                "parent": parent,
+            write_json(out_base / f"{name}.json", {
+                "parent": "minecraft:item/handheld",
                 "textures": {"layer0": f"{MOD_ID}:item/{name}"}
             })
-            if MC_VERSION == "1.21.4":
-                items_base = resource_path / "assets" / MOD_ID / "items"
-                write_json(items_base / f"{name}.json", {
-                    "model": {
-                        "type": "minecraft:model",
-                        "model": f"{MOD_ID}:item/{name}"
-                    }
-                })
+            write_client_item(resource_path, name, f"{MOD_ID}:item/{name}")
             count += 1
     for mat, _ in EQUIPMENT_MATERIALS_ARMOR:
         for piece, _ in ARMOR_TYPES:
             name = f"compressed_{mat}_{piece}"
-            write_json(model_base / f"{name}.json", {
+            write_json(out_base / f"{name}.json", {
                 "parent": "minecraft:item/generated",
                 "textures": {"layer0": f"{MOD_ID}:item/{name}"}
             })
-            if MC_VERSION == "1.21.4":
-                items_base = resource_path / "assets" / MOD_ID / "items"
-                write_json(items_base / f"{name}.json", {
-                    "model": {
-                        "type": "minecraft:model",
-                        "model": f"{MOD_ID}:item/{name}"
-                    }
-                })
+            write_client_item(resource_path, name, f"{MOD_ID}:item/{name}")
             count += 1
     return count
 
@@ -838,7 +1152,7 @@ def print_summary(resource_path: Path):
 
 def main():
     print("=" * 60)
-    print("  Ultimate Compression -- Data Generator")
+    print(f"  Ultimate Compression -- Data Generator  (Minecraft {MC_VERSION})")
     print("=" * 60)
 
     print("\n[1/3] Locating mod resource path...")
