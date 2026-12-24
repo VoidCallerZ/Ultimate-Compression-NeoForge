@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:honeycomb"
+    },
+    "result": {
+        "id": "uc:compressed_honeycomb",
+        "count": 1
+    }
+}
