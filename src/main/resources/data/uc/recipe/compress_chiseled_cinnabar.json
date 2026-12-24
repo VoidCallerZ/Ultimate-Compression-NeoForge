@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:chiseled_cinnabar"
+    },
+    "result": {
+        "id": "uc:compressed_chiseled_cinnabar",
+        "count": 1
+    }
+}
