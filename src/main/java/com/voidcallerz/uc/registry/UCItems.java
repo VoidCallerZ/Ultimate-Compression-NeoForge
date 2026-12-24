@@ -103,7 +103,7 @@ public class UCItems {
 
             if (burnTime > 0) {
                 item = ITEMS.registerItem(name, props ->
-                    new BlockItem(block.get(), props.component(
+                    new BlockItem(block.get(), props.useBlockDescriptionPrefix().component(
                         DataComponents.COOKING_FUEL, UCItemRegistry.fuel(burnTime))));
             } else {
                 // registerSimpleBlockItem handles setId automatically

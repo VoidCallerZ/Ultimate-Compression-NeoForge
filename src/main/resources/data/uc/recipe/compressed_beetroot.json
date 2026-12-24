@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:beetroot"
+    },
+    "result": {
+        "id": "uc:compressed_beetroot",
+        "count": 1
+    }
+}
