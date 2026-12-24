@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        "uc:compressed_gunpowder"
+    ],
+    "result": {
+        "id": "minecraft:gunpowder",
+        "count": 9
+    }
+}

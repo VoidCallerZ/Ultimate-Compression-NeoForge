@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:echo_shard"
+    },
+    "result": {
+        "id": "uc:compressed_echo_shard",
+        "count": 1
+    }
+}

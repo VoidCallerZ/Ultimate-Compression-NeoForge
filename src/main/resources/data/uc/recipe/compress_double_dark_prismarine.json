@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "uc:compressed_dark_prismarine"
+    },
+    "result": {
+        "id": "uc:double_compressed_dark_prismarine",
+        "count": 1
+    }
+}

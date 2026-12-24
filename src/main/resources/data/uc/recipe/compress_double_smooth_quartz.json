@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "uc:compressed_smooth_quartz"
+    },
+    "result": {
+        "id": "uc:double_compressed_smooth_quartz",
+        "count": 1
+    }
+}

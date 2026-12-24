@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        "uc:compressed_sugar"
+    ],
+    "result": {
+        "id": "minecraft:sugar",
+        "count": 9
+    }
+}
