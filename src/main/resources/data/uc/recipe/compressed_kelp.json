@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:kelp"
+    },
+    "result": {
+        "id": "uc:compressed_kelp",
+        "count": 1
+    }
+}

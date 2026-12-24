@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:egg"
+    },
+    "result": {
+        "id": "uc:compressed_egg",
+        "count": 1
+    }
+}
