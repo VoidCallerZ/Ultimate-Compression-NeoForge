@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        "uc:compressed_weathered_cut_copper"
+    ],
+    "result": {
+        "id": "minecraft:weathered_cut_copper",
+        "count": 9
+    }
+}

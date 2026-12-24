@@ -1,0 +1,6 @@
+{
+    "parent": "minecraft:block/cube_all",
+    "textures": {
+        "all": "uc:block/double_compressed_chiseled_resin_bricks"
+    }
+}

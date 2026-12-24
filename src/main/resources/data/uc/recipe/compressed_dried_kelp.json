@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "#C#",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:dried_kelp",
+        "C": "uc:compression_catalyst"
+    },
+    "result": {
+        "id": "uc:compressed_dried_kelp",
+        "count": 1
+    }
+}
