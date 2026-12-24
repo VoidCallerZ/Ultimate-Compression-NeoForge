@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:gunpowder"
+    },
+    "result": {
+        "id": "uc:compressed_gunpowder",
+        "count": 1
+    }
+}
