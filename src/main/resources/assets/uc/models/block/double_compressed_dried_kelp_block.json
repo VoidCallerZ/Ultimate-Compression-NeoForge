@@ -1,0 +1,64 @@
+{
+    "parent": "minecraft:block/block",
+    "textures": {
+        "particle": "uc:block/double_compressed_dried_kelp_block",
+        "down": "uc:block/double_compressed_dried_kelp_block_top",
+        "up": "uc:block/double_compressed_dried_kelp_block_top",
+        "north": "uc:block/double_compressed_dried_kelp_block",
+        "south": "uc:block/double_compressed_dried_kelp_block",
+        "east": "uc:block/double_compressed_dried_kelp_block",
+        "west": "uc:block/double_compressed_dried_kelp_block"
+    },
+    "elements": [
+        {
+            "from": [
+                0,
+                0,
+                0
+            ],
+            "to": [
+                16,
+                16,
+                16
+            ],
+            "faces": {
+                "down": {
+                    "texture": "#down",
+                    "cullface": "down"
+                },
+                "up": {
+                    "texture": "#up",
+                    "cullface": "up"
+                },
+                "north": {
+                    "texture": "#north",
+                    "cullface": "north"
+                },
+                "south": {
+                    "uv": [
+                        16,
+                        0,
+                        0,
+                        16
+                    ],
+                    "texture": "#south",
+                    "cullface": "south"
+                },
+                "west": {
+                    "texture": "#west",
+                    "cullface": "west"
+                },
+                "east": {
+                    "uv": [
+                        16,
+                        0,
+                        0,
+                        16
+                    ],
+                    "texture": "#east",
+                    "cullface": "east"
+                }
+            }
+        }
+    ]
+}
