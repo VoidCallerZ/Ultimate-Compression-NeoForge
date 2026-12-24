@@ -32,14 +32,14 @@ public class UCBlocks {
         "verdant_froglight", "ochre_froglight"
     );
 
-    private static final Set<String> GLASS_MATERIALS = Set.of(
+    private static final Set<String> TRANSPARENT_MATERIALS = Set.of(
         "glass", "tinted_glass",
         "white_stained_glass", "orange_stained_glass", "magenta_stained_glass",
         "light_blue_stained_glass", "yellow_stained_glass", "lime_stained_glass",
         "pink_stained_glass", "gray_stained_glass", "light_gray_stained_glass",
         "cyan_stained_glass", "purple_stained_glass", "blue_stained_glass",
         "brown_stained_glass", "green_stained_glass", "red_stained_glass",
-        "black_stained_glass"
+        "black_stained_glass", "slime_block", "honey_block"
     );
 
     private static final Set<String> LEAVES_MATERIALS = Set.of(
@@ -361,7 +361,7 @@ public class UCBlocks {
             boolean isLog     = LOG_MATERIALS.contains(baseName);
             boolean isFalling = FALLING_MATERIALS.contains(baseName);
             boolean needsTool = !NO_TOOL_REQUIRED.contains(baseName);
-            boolean isGlass   = GLASS_MATERIALS.contains(baseName);
+            boolean isGlass   = TRANSPARENT_MATERIALS.contains(baseName);
             boolean isLeaves  = LEAVES_MATERIALS.contains(baseName);
 
             for (int tier = 0; tier < ModConstants.TIER_COUNT; tier++) {

@@ -126,6 +126,11 @@ TINTED_MATERIALS = {
     "acacia_leaves", "dark_oak_leaves", "mangrove_leaves",
 }
 
+EXTRA_TEXTURES = {
+    "honey_block": {"bottom": ("honey_block_bottom",        False)},
+    "grass_block": {"overlay": ("grass_block_side_overlay", False)},
+}
+
 TEXTURE_OVERRIDES = {
     "grass_block":   "grass_block_side",
     "bamboo_block":  "bamboo_planks",
@@ -182,7 +187,7 @@ LOG_TOP_TEXTURES = {
     "honey_block":           "honey_block_top",
     "chiseled_tuff":         "chiseled_tuff_top",
     "chiseled_quartz_block": "chiseled_quartz_block_top",
-    "grass_block":  "grass_block_top",
+    "grass_block":           "grass_block_top",
 }
 
 COMPRESSED_ITEM_TEXTURES = {
@@ -412,6 +417,7 @@ def extract_all_textures(jar_path):
     tool_textures  = {}
     armor_item_textures  = {}
     armor_layer_textures = {}
+    extra_textures = {}
 
     with zipfile.ZipFile(jar_path, "r") as jar:
 
@@ -424,6 +430,15 @@ def extract_all_textures(jar_path):
                 print(f"    v {material}")
             else:
                 print(f"    x {material} -- not found, skipping")
+        print("\n  Extra block textures:")
+        for material, extras in EXTRA_TEXTURES.items():
+            for suffix, (stem, tinted) in extras.items():
+                img = extract_from_jar(jar, "block", stem)
+                if img:
+                    extra_textures[(material, suffix)] = img
+                    print(f"    v {material}_{suffix}")
+                else:
+                    print(f"    x {material}_{suffix} -- '{stem}.png' not found")
 
         print("\n  Block top textures:")
         for material, top_stem in LOG_TOP_TEXTURES.items():
@@ -508,7 +523,7 @@ def extract_all_textures(jar_path):
 
         ore_textures.update(nether_ore_extra)
 
-    return side_textures, top_textures, item_textures, tool_textures, armor_item_textures, armor_layer_textures, ore_textures, catalyst_iron, catalyst_redstone
+    return side_textures, top_textures, extra_textures, item_textures, tool_textures, armor_item_textures, armor_layer_textures, ore_textures, catalyst_iron, catalyst_redstone
 
 # =============================================================================
 # TEXTURE PROCESSING
@@ -569,6 +584,18 @@ def apply_tier_effects_tinted(base_image, tier_index):
 # =============================================================================
 # OUTPUT
 # =============================================================================
+
+def write_extra_textures(extra_textures, resource_path):
+    """Third/fourth textures (honey bottom, grass side overlay)."""
+    out_base = resource_path / "assets" / MOD_ID / "textures" / "block"
+    out_base.mkdir(parents=True, exist_ok=True)
+    for (material, suffix), base_img in extra_textures.items():
+        tinted = EXTRA_TEXTURES[material][suffix][1]
+        for tier_index, prefix in enumerate(TIER_PREFIXES):
+            processed = (apply_tier_effects_tinted(base_img, tier_index)
+                         if tinted else apply_tier_effects(base_img, tier_index))
+            processed.save(out_base / f"{prefix}_{material}_{suffix}.png")
+        print(f"    v {material}_{suffix}{'  (tinted)' if tinted else ''}")
 
 def write_block_textures(side_textures, top_textures, resource_path):
     out_base = resource_path / "assets" / MOD_ID / "textures" / "block"
@@ -757,10 +784,11 @@ def main():
     print(f"  Mod resources: {resource_path}")
 
     print("\n[2/4] Extracting vanilla textures...")
-    (side_textures, top_textures, item_textures,
+    (side_textures, top_textures, extra_textures, item_textures,
      tool_textures, armor_item_textures, armor_layer_textures,
      ore_textures, catalyst_iron, catalyst_redstone) = extract_all_textures(jar_path)
     print(f"\n  {len(side_textures)} block, {len(top_textures)} top, "
+          f"{len(extra_textures)} extra, "
           f"{len(item_textures)} item, {len(tool_textures)} tool, "
           f"{len(armor_item_textures)} armor item, "
           f"{len(armor_layer_textures)} armor layer, "
@@ -770,7 +798,7 @@ def main():
     preview_path = Path(__file__).parent / "texture_preview.png"
     generate_preview(side_textures, top_textures, item_textures, preview_path)
 
-    block_files       = (len(side_textures) + len(top_textures)) * len(TIER_PREFIXES)
+    block_files       = (len(side_textures) + len(top_textures) + len(extra_textures)) * len(TIER_PREFIXES)
     item_files        = len(item_textures)
     tool_files        = len(tool_textures)
     armor_item_files  = len(armor_item_textures)
@@ -787,6 +815,8 @@ def main():
     if answer == "y":
         print("\n  Writing block textures...")
         write_block_textures(side_textures, top_textures, resource_path)
+        print("\n  Writing extra block textures...")
+        write_extra_textures(extra_textures, resource_path)
         print("\n  Writing item textures...")
         write_item_textures(item_textures, resource_path, jar_path)
         print("\n  Writing tool textures...")

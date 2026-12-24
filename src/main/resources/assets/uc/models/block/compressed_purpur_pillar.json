@@ -1,6 +1,12 @@
 {
-    "parent": "minecraft:block/cube_all",
+    "parent": "minecraft:block/cube",
     "textures": {
-        "all": "uc:block/compressed_purpur_pillar"
+        "particle": "uc:block/compressed_purpur_pillar",
+        "down": "uc:block/compressed_purpur_pillar_top",
+        "up": "uc:block/compressed_purpur_pillar_top",
+        "north": "uc:block/compressed_purpur_pillar",
+        "south": "uc:block/compressed_purpur_pillar",
+        "east": "uc:block/compressed_purpur_pillar",
+        "west": "uc:block/compressed_purpur_pillar"
     }
 }

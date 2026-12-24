@@ -88,14 +88,13 @@ STANDARD_MATERIALS = [
     "nether_bricks", "red_nether_bricks", "nether_wart_block", "warped_wart_block", "shroomlight", 
     "crying_obsidian", "bone_block", "smooth_quartz", "quartz_bricks", 
     # (Processed) End Blocks
-    "purpur_block", "purpur_pillar", "end_stone_bricks",
+    "purpur_block", "end_stone_bricks",
     # Dirt Family
     "coarse_dirt", "rooted_dirt", "mud", "packed_mud", "mud_bricks", 
     "dripstone_block", "sculk",
     # Misc Blocks
     "sponge", "honeycomb_block", "slime_block", 
-    "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern", "pearlescent_froglight", 
-    "verdant_froglight", "ochre_froglight", "bamboo_mosaic",
+    "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern", "bamboo_mosaic",
 ]
 
 TOP_BOTTOM_MATERIALS = [
@@ -107,7 +106,8 @@ LOG_MATERIALS = [
     "oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log",
     "dark_oak_log", "mangrove_log", "cherry_log", "bamboo_block", 
     "crimson_stem", "warped_stem", "basalt", "polished_basalt", "bone_block",
-    "hay_block",
+    "hay_block", "purpur_pillar", "pearlescent_froglight", "verdant_froglight",
+    "ochre_froglight",
 ]
 
 GLASS_MATERIALS = {
@@ -138,24 +138,118 @@ TERRACOTTA_MATERIALS = {
 
 MODEL_PARENTS = {m: "minecraft:block/leaves" for m in LEAVES_MATERIALS}
 
-# Blocks whose south/east faces mirror the side texture (vanilla dried kelp
-# bale) — without this the ribbon sits off-centre on two of the four faces.
-MIRRORED_SIDE_MATERIALS = {"dried_kelp_block"}
+# Custom Block Models
+def _box(frm, to, faces):
+    return {"from": frm, "to": to, "faces": faces}
 
-# Blocks whose TOP face is greyscale and coloured by a tint at runtime.
-# The bottom face uses the compressed dirt texture, like vanilla grass.
-TINTED_TOP_MATERIALS = {"grass_block"}
+
+def model_dried_kelp(name, tier_index):
+    """Mirrored UV on south/east so the ribbon wraps symmetrically."""
+    side = f"{MOD_ID}:block/{name}"
+    top  = f"{MOD_ID}:block/{name}_top"
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": side, "down": top, "up": top,
+                     "north": side, "south": side, "east": side, "west": side},
+        "elements": [_box([0, 0, 0], [16, 16, 16], {
+            "down":  {"texture": "#down",  "cullface": "down"},
+            "up":    {"texture": "#up",    "cullface": "up"},
+            "north": {"texture": "#north", "cullface": "north"},
+            "south": {"uv": [16, 0, 0, 16], "texture": "#south", "cullface": "south"},
+            "west":  {"texture": "#west",  "cullface": "west"},
+            "east":  {"uv": [16, 0, 0, 16], "texture": "#east",  "cullface": "east"},
+        })]
+    }
+
+
+def model_grass(name, tier_index):
+    """Tinted top + tinted side overlay, dirt bottom — as vanilla grass."""
+    side    = f"{MOD_ID}:block/{name}"
+    top     = f"{MOD_ID}:block/{name}_top"
+    overlay = f"{MOD_ID}:block/{name}_overlay"
+    bottom  = f"{MOD_ID}:block/{registry_name('dirt', tier_index)}"
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": bottom, "bottom": bottom,
+                     "top": top, "side": side, "overlay": overlay},
+        "elements": [
+            _box([0, 0, 0], [16, 16, 16], {
+                "down":  {"texture": "#bottom", "cullface": "down"},
+                "up":    {"texture": "#top", "cullface": "up", "tintindex": 0},
+                "north": {"texture": "#side", "cullface": "north"},
+                "south": {"texture": "#side", "cullface": "south"},
+                "west":  {"texture": "#side", "cullface": "west"},
+                "east":  {"texture": "#side", "cullface": "east"},
+            }),
+            _box([0, 0, 0], [16, 16, 16], {
+                d: {"texture": "#overlay", "tintindex": 0, "cullface": d}
+                for d in ("north", "south", "west", "east")
+            }),
+        ]
+    }
+
+
+def model_slime(name, tier_index):
+    """Inner cube inside a translucent shell — the vanilla slime look."""
+    tex = f"{MOD_ID}:block/{name}"
+    inner = {d: {"uv": [3, 3, 13, 13], "texture": "#texture"}
+             for d in ("down", "up", "north", "south", "west", "east")}
+    outer = {d: {"uv": [0, 0, 16, 16], "texture": "#texture", "cullface": d}
+             for d in ("down", "up", "north", "south", "west", "east")}
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": tex, "texture": tex},
+        "elements": [_box([3, 3, 3], [13, 13, 13], inner),
+                     _box([0, 0, 0], [16, 16, 16], outer)]
+    }
+
+
+def model_honey(name, tier_index):
+    """Translucent outer shell with an inset core, as vanilla honey."""
+    side   = f"{MOD_ID}:block/{name}"
+    top    = f"{MOD_ID}:block/{name}_top"
+    bottom = f"{MOD_ID}:block/{name}_bottom"
+    return {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": top, "down": bottom, "up": top, "side": side},
+        "elements": [
+            _box([0, 0, 0], [16, 16, 16], {
+                d: {"texture": "#down", "cullface": d}
+                for d in ("down", "up", "north", "south", "west", "east")
+            }),
+            _box([1, 1, 1], [15, 15, 15], {
+                "down":  {"uv": [1, 1, 15, 15], "texture": "#down"},
+                "up":    {"uv": [1, 1, 15, 15], "texture": "#up"},
+                "north": {"uv": [1, 1, 15, 15], "texture": "#side"},
+                "south": {"uv": [1, 1, 15, 15], "texture": "#side"},
+                "west":  {"uv": [1, 1, 15, 15], "texture": "#side"},
+                "east":  {"uv": [1, 1, 15, 15], "texture": "#side"},
+            }),
+        ]
+    }
+
+CUSTOM_MODELS = {
+    "dried_kelp_block": model_dried_kelp,
+    "grass_block":      model_grass,
+    "slime_block":      model_slime,
+    "honey_block":      model_honey,
+}
 
 RENDER_TYPES = {
     "glass":        "minecraft:cutout",
     "tinted_glass": "minecraft:translucent",
 }
+
 for _c in ["white", "orange", "magenta", "light_blue", "yellow", "lime",
            "pink", "gray", "light_gray", "cyan", "purple", "blue",
            "brown", "green", "red", "black"]:
     RENDER_TYPES[f"{_c}_stained_glass"] = "minecraft:translucent"
 for _m in LEAVES_MATERIALS:
     RENDER_TYPES[_m] = "minecraft:cutout_mipped"
+
+RENDER_TYPES["slime_block"] = "minecraft:translucent"
+RENDER_TYPES["honey_block"] = "minecraft:translucent"
+RENDER_TYPES["grass_block"] = "minecraft:cutout_mipped"
 
 STANDARD_MATERIALS += (sorted(GLASS_MATERIALS) + sorted(LEAVES_MATERIALS) + sorted(TERRACOTTA_MATERIALS))
 ALL_MATERIALS = STANDARD_MATERIALS + TOP_BOTTOM_MATERIALS + LOG_MATERIALS
@@ -440,10 +534,13 @@ def generate_block_models(resource_path: Path) -> int:
     for material in STANDARD_MATERIALS:
         for tier_index in range(len(TIER_PREFIXES)):
             name = registry_name(material, tier_index)
-            model = {
-                "parent": MODEL_PARENTS.get(material, "minecraft:block/cube_all"),
-                "textures": { "all": f"{MOD_ID}:block/{name}" }
-            }
+            if material in CUSTOM_MODELS:
+                model = CUSTOM_MODELS[material](name, tier_index)
+            else:
+                model = {
+                    "parent": MODEL_PARENTS.get(material, "minecraft:block/cube_all"),
+                    "textures": { "all": f"{MOD_ID}:block/{name}" }
+                }
             if material in RENDER_TYPES:
                 model["render_type"] = RENDER_TYPES[material]
             write_json(out_base / f"{name}.json", model)
@@ -454,49 +551,8 @@ def generate_block_models(resource_path: Path) -> int:
             side = f"{MOD_ID}:block/{name}"
             top  = f"{MOD_ID}:block/{name}_top"
 
-            if material in MIRRORED_SIDE_MATERIALS:
-                model = {
-                    "parent": "minecraft:block/block",
-                    "textures": {
-                        "particle": side,
-                        "down": top, "up": top,
-                        "north": side, "south": side,
-                        "east": side, "west": side,
-                    },
-                    "elements": [{
-                        "from": [0, 0, 0],
-                        "to": [16, 16, 16],
-                        "faces": {
-                            "down":  {"texture": "#down",  "cullface": "down"},
-                            "up":    {"texture": "#up",    "cullface": "up"},
-                            "north": {"texture": "#north", "cullface": "north"},
-                            "south": {"uv": [16, 0, 0, 16], "texture": "#south", "cullface": "south"},
-                            "west":  {"texture": "#west",  "cullface": "west"},
-                            "east":  {"uv": [16, 0, 0, 16], "texture": "#east",  "cullface": "east"},
-                        }
-                    }]
-                }
-            elif material in TINTED_TOP_MATERIALS:
-                bottom = f"{MOD_ID}:block/{registry_name('dirt', tier_index)}"
-                model = {
-                    "parent": "minecraft:block/block",
-                    "textures": {
-                        "particle": bottom,
-                        "bottom": bottom, "top": top, "side": side,
-                    },
-                    "elements": [{
-                        "from": [0, 0, 0],
-                        "to": [16, 16, 16],
-                        "faces": {
-                            "down":  {"texture": "#bottom", "cullface": "down"},
-                            "up":    {"texture": "#top", "cullface": "up", "tintindex": 0},
-                            "north": {"texture": "#side", "cullface": "north"},
-                            "south": {"texture": "#side", "cullface": "south"},
-                            "west":  {"texture": "#side", "cullface": "west"},
-                            "east":  {"texture": "#side", "cullface": "east"},
-                        }
-                    }]
-                }
+            if material in CUSTOM_MODELS:
+                model = CUSTOM_MODELS[material](name, tier_index)
             else:
                 model = {
                     "parent": "minecraft:block/cube",
@@ -507,6 +563,8 @@ def generate_block_models(resource_path: Path) -> int:
                         "east": side, "west": side,
                     }
                 }
+            if material in RENDER_TYPES:
+                model["render_type"] = RENDER_TYPES[material]
             write_json(out_base / f"{name}.json", model)
             count += 1
     for material in LOG_MATERIALS:

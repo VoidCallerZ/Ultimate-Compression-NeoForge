@@ -4,7 +4,8 @@
         "particle": "uc:block/compressed_dirt",
         "bottom": "uc:block/compressed_dirt",
         "top": "uc:block/compressed_grass_block_top",
-        "side": "uc:block/compressed_grass_block"
+        "side": "uc:block/compressed_grass_block",
+        "overlay": "uc:block/compressed_grass_block_overlay"
     },
     "elements": [
         {
@@ -45,6 +46,41 @@
                     "cullface": "east"
                 }
             }
+        },
+        {
+            "from": [
+                0,
+                0,
+                0
+            ],
+            "to": [
+                16,
+                16,
+                16
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#overlay",
+                    "tintindex": 0,
+                    "cullface": "north"
+                },
+                "south": {
+                    "texture": "#overlay",
+                    "tintindex": 0,
+                    "cullface": "south"
+                },
+                "west": {
+                    "texture": "#overlay",
+                    "tintindex": 0,
+                    "cullface": "west"
+                },
+                "east": {
+                    "texture": "#overlay",
+                    "tintindex": 0,
+                    "cullface": "east"
+                }
+            }
         }
-    ]
+    ],
+    "render_type": "minecraft:cutout_mipped"
 }

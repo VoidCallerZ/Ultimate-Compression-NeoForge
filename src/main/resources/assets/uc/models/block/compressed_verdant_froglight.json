@@ -1,6 +1,12 @@
 {
-    "parent": "minecraft:block/cube_all",
+    "parent": "minecraft:block/cube",
     "textures": {
-        "all": "uc:block/compressed_verdant_froglight"
+        "particle": "uc:block/compressed_verdant_froglight",
+        "down": "uc:block/compressed_verdant_froglight_top",
+        "up": "uc:block/compressed_verdant_froglight_top",
+        "north": "uc:block/compressed_verdant_froglight",
+        "south": "uc:block/compressed_verdant_froglight",
+        "east": "uc:block/compressed_verdant_froglight",
+        "west": "uc:block/compressed_verdant_froglight"
     }
 }
