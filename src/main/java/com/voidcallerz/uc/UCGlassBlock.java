@@ -16,7 +16,7 @@ public class UCGlassBlock extends Block{
         return adjacentState.is(this) || super.skipRendering(state, adjacentState, direction);
     }
 
-    protected float getShaderBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return 1.0F;
     }
 }

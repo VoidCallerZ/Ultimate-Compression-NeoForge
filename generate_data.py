@@ -262,7 +262,7 @@ VANILLA_CONFLICTS = {
     "lapis_lazuli", "redstone", "coal", "netherite_ingot",
     "iron_nugget", "gold_nugget", "quartz", "bone", "string",
     "raw_iron", "raw_gold", "raw_copper", "wheat", "slime_ball", 
-    "bone_meal", "dried_kelp", "nether_wart",
+    "bone_meal", "dried_kelp", "nether_wart", "bamboo", "melon_slice",
 }
 
 # -------------------------------------------------------------------------

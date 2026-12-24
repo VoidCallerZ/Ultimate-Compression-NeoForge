@@ -175,3 +175,7 @@ idea {
         downloadJavadoc = true
     }
 }
+
+tasks.named('jar') {
+    exclude 'com/voidcallerz/uc/command/UCDebugCommand*.class'
+}
