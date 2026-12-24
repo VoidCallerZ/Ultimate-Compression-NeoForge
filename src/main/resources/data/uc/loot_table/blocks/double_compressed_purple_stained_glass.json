@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:block",
+    "pools": [
+        {
+            "rolls": 1,
+            "entries": [
+                {
+                    "type": "minecraft:item",
+                    "name": "uc:double_compressed_purple_stained_glass"
+                }
+            ],
+            "condition": {
+                "type": "minecraft:survives_explosion"
+            }
+        }
+    ]
+}

@@ -3,7 +3,7 @@ package com.voidcallerz.uc.registry;
 import com.voidcallerz.uc.ModConstants;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -47,10 +47,10 @@ public class UCOres {
             // Build props used as the base — registerBlock passes setId'd props into factory
             BlockBehaviour.Properties baseProps = isNether
                 ? BlockBehaviour.Properties.of()
-                    .mapColor(color).sound(SoundType.NETHERRACK)
+                    .mapColor(color).sound(BlockSoundSets.NETHERRACK)
                     .strength(3.0f, 3.0f).requiresCorrectToolForDrops()
                 : BlockBehaviour.Properties.of()
-                    .mapColor(color).sound(SoundType.DEEPSLATE)
+                    .mapColor(color).sound(BlockSoundSets.DEEPSLATE)
                     .strength(4.5f, 3.0f).requiresCorrectToolForDrops();
 
             DeferredHolder<Block, Block> block;

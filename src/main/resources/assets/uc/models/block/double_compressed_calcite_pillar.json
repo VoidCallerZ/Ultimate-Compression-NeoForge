@@ -1,0 +1,12 @@
+{
+    "parent": "minecraft:block/cube",
+    "textures": {
+        "particle": "uc:block/double_compressed_calcite_pillar",
+        "down": "uc:block/double_compressed_calcite_pillar_top",
+        "up": "uc:block/double_compressed_calcite_pillar_top",
+        "north": "uc:block/double_compressed_calcite_pillar",
+        "south": "uc:block/double_compressed_calcite_pillar",
+        "east": "uc:block/double_compressed_calcite_pillar",
+        "west": "uc:block/double_compressed_calcite_pillar"
+    }
+}

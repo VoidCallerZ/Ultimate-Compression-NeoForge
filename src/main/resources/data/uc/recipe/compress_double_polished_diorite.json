@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "uc:compressed_polished_diorite"
+    },
+    "result": {
+        "id": "uc:double_compressed_polished_diorite",
+        "count": 1
+    }
+}

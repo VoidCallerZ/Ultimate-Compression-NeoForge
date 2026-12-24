@@ -376,7 +376,52 @@ def generate_biome_modifiers(resource_path: Path) -> int:
 # No silk touch -> drops raw ore/gem, fortune applies where relevant
 # =============================================================================
 
+def make_ore_loot_table_26_3(ore: dict) -> dict:
+    """
+    26.3 loot format, laid out like the vanilla ore tables.
+
+    The keys changed: "conditions" -> "condition", "functions" -> "modifier",
+    and the objects inside use "type". The old keys are silently ignored, which
+    made every ore drop its block AND its raw item, without fortune.
+    """
+    modifiers = []
+    if ore["fortune_bonus"]:
+        modifiers.append({
+            "type": "minecraft:apply_bonus",
+            "enchantment": "minecraft:fortune",
+            "formula": "minecraft:ore_drops"
+        })
+    modifiers.append({ "type": "minecraft:explosion_decay" })
+
+    return {
+        "type": "minecraft:block",
+        "pools": [{
+            "rolls": 1,
+            "entries": [{
+                "type": "minecraft:alternatives",
+                "children": [
+                    {
+                        # Silk touch — drops the ore block itself
+                        "type": "minecraft:item",
+                        "name": f"{MOD_ID}:{ore['name']}",
+                        "condition": "minecraft:tool/can_silk_touch"
+                    },
+                    {
+                        # Otherwise — drops the raw ore/gem with fortune support
+                        "type": "minecraft:item",
+                        "name": f"{MOD_ID}:{ore['compressed_drop']}",
+                        "modifier": modifiers
+                    }
+                ]
+            }]
+        }]
+    }
+
+
 def make_ore_loot_table(ore: dict) -> dict:
+    if MC_VERSION == "26.3":
+        return make_ore_loot_table_26_3(ore)
+
     ore_block_id = f"{MOD_ID}:{ore['name']}"
     # Some ores drop a "raw" item (iron, gold, copper) rather than the ingot.
     # The drop name can't always be derived from the ore name, so we use an
@@ -511,7 +556,7 @@ def generate_item_models(resource_path: Path) -> int:
         write_json(model_base / f"{name}.json", {
             "parent": f"{MOD_ID}:block/{name}"
         })
-        if MC_VERSION == "1.21.4":
+        if MC_VERSION in ("1.21.4", "26.3"):
             items_base = resource_path / "assets" / MOD_ID / "items"
             write_json(items_base / f"{name}.json", {
                 "model": {
