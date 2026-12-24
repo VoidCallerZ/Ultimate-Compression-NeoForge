@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:rotten_flesh"
+    },
+    "result": {
+        "id": "uc:compressed_rotten_flesh",
+        "count": 1
+    }
+}

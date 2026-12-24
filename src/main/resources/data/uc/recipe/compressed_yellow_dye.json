@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:yellow_dye"
+    },
+    "result": {
+        "id": "uc:compressed_yellow_dye",
+        "count": 1
+    }
+}
