@@ -1,39 +1,72 @@
 package com.voidcallerz.uc;
 
 import com.voidcallerz.uc.registry.UCBlocks;
+
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.FoliageColor;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
-@EventBusSubscriber(modid = ModConstants.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+import java.util.Set;
+
+/**
+ * Biome tints for leaves and grass, grouped the same way as vanilla.
+ * Leaves that are in no group (cherry, azalea, pale oak, poplar) already have
+ * coloured textures and must not be tinted.
+ */
+@EventBusSubscriber(modid = ModConstants.MOD_ID, value = Dist.CLIENT,
+                    bus = EventBusSubscriber.Bus.MOD)
 public class UCClientSetup {
 
-    /**
-     * Register biome foliage tint colors for compressed leaves blocks.
-     * Without this, leaves render gray because the biome color is never applied.
-     */
+    private static final Set<String> BIOME_TINTED = Set.of(
+        "oak_leaves", "jungle_leaves", "acacia_leaves",
+        "dark_oak_leaves", "mangrove_leaves"
+    );
+    private static final Set<String> EVERGREEN    = Set.of("spruce_leaves");
+    private static final Set<String> BIRCH        = Set.of("birch_leaves");
+    private static final Set<String> GRASS_TINTED = Set.of("grass_block");
+
+    // Vanilla foliage colours. Written out because the FoliageColor names
+    // changed between Minecraft versions while the values did not.
+    private static final int FOLIAGE_DEFAULT   = -12012264;
+    private static final int FOLIAGE_EVERGREEN = -10380959;
+    private static final int FOLIAGE_BIRCH     = -8345771;
+
     @SubscribeEvent
     public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
-        for (String name : UCBlocks.LEAVES_MATERIALS) {
-            for (int tier = 0; tier < 2; tier++) {
-                String registryName = (tier == 0 ? "compressed_" : "double_compressed_") + name;
-                var block = UCBlocks.ALL_BLOCKS.get(registryName);
-                if (block != null) {
-                    event.register(
-                        (BlockState state, BlockAndTintGetter level, BlockPos pos, int tintIndex) ->
-                            level != null && pos != null
-                                ? BiomeColors.getAverageFoliageColor(level, pos)
-                                : FoliageColor.FOLIAGE_DEFAULT,
-                        block.value()
-                    );
-                }
+        UCBlocks.ALL_BLOCKS.forEach((name, holder) -> {
+            Block  block = holder.get();
+            String base  = stripTier(name);
+
+            if (BIOME_TINTED.contains(base)) {
+                event.register((state, level, pos, tint) ->
+                        level != null && pos != null
+                            ? BiomeColors.getAverageFoliageColor(level, pos)
+                            : FOLIAGE_DEFAULT,
+                    block);
+            } else if (EVERGREEN.contains(base)) {
+                event.register((state, level, pos, tint) -> FOLIAGE_EVERGREEN, block);
+            } else if (BIRCH.contains(base)) {
+                event.register((state, level, pos, tint) -> FOLIAGE_BIRCH, block);
+            } else if (GRASS_TINTED.contains(base)) {
+                event.register((state, level, pos, tint) ->
+                        level != null && pos != null
+                            ? BiomeColors.getAverageGrassColor(level, pos)
+                            : GrassColor.getDefaultColor(),
+                    block);
+            }
+        });
+    }
+
+    private static String stripTier(String registryName) {
+        for (String prefix : ModConstants.TIER_PREFIXES) {
+            if (registryName.startsWith(prefix + "_")) {
+                return registryName.substring(prefix.length() + 1);
             }
         }
+        return registryName;
     }
 }

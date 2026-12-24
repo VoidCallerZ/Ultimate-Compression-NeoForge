@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:charcoal"
+    },
+    "result": {
+        "id": "uc:compressed_charcoal",
+        "count": 1
+    }
+}

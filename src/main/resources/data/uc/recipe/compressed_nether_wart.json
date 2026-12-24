@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "#C#",
+        "###"
+    ],
+    "key": {
+        "#": "minecraft:nether_wart",
+        "C": "uc:compression_catalyst"
+    },
+    "result": {
+        "id": "uc:compressed_nether_wart",
+        "count": 1
+    }
+}
