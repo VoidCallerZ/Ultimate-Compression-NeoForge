@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": "uc:compressed_rooted_dirt"
+    },
+    "result": {
+        "id": "uc:double_compressed_rooted_dirt",
+        "count": 1
+    }
+}

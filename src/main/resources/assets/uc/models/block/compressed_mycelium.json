@@ -1,0 +1,12 @@
+{
+    "parent": "minecraft:block/cube",
+    "textures": {
+        "particle": "uc:block/compressed_mycelium",
+        "down": "uc:block/compressed_mycelium_top",
+        "up": "uc:block/compressed_mycelium_top",
+        "north": "uc:block/compressed_mycelium",
+        "south": "uc:block/compressed_mycelium",
+        "east": "uc:block/compressed_mycelium",
+        "west": "uc:block/compressed_mycelium"
+    }
+}
